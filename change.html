@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Is it improving? | Healthy Lake Huron watershed monitoring</title>
+<meta name="description" content="What has changed in the streams so far, and how long it would take monitoring to detect an improvement.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="change">
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="page-head">
+  <div class="wrap">
+    <span class="eyebrow">Is it improving?</span>
+    <h1>What has changed, and what could we see?</h1>
+    <p class="lead">No drop in phosphorus or soil can be seen at any stream outlet yet. The records also show why: the change expected from the conservation practices built so far is smaller than the swings that weather causes from year to year.</p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <h2>Change so far</h2>
+    <p class="section-intro">The yearly change in each stream, after allowing for wet and dry conditions and the time of year (a <span class="term" data-term="Flow-adjusted">flow-adjusted</span> trend).</p>
+    <figure class="figure" style="margin-top:14px">
+      <div class="controls"><label for="trend-measure">Show the change in</label><select id="trend-measure"></select></div>
+      <div id="trend-plot"></div>
+      <p class="takeaway" id="trend-take"></p>
+    </figure>
+    <div class="grid c2" style="margin-top:20px">
+      <div class="card"><h3>Garvey Glenn: practices went in, phosphorus held level</h3><p>The number of completed berms and grassed waterways on record rose from <span data-fill="practicesFirst">&ndash;</span> to <span data-fill="practicesLast">&ndash;</span> while phosphorus at the gauge stayed about level. Nitrate rose by <strong data-fill="garveyNitrate">&ndash;</strong>.</p></div>
+      <div class="card tint"><h3>A caution about trends</h3><p>Trends shift when the sampling or the lab method changes, and with the years chosen. They describe what the samples show. They do not show what caused it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <h2>Try it: how long before an improvement would show?</h2>
+    <p class="section-intro">Weather makes the numbers bounce from year to year, so a real improvement takes time to stand out. Choose a stream, the size of the improvement and how quickly it arrives. Improvements usually arrive slowly, because phosphorus and nitrogen stored in soil and groundwater keep leaking for years (the <span class="term" data-term="Lag time">lag time</span>).</p>
+    <figure class="figure" style="margin-top:14px">
+      <div class="controls">
+        <span><label for="p-ws">Stream</label><br><select id="p-ws"></select></span>
+        <span><label for="p-measure">What is measured</label><br><select id="p-measure"></select></span>
+        <span><label for="p-red">Size of the improvement: <strong id="p-red-out">30%</strong></label><br><input type="range" id="p-red" min="10" max="50" step="10" value="30"></span>
+        <span><label for="p-lag">How quickly it arrives</label><br><select id="p-lag"><option value="0">All at once</option><option value="5">Builds up over 5 years</option><option value="10" selected>Builds up over 10 years</option></select></span>
+      </div>
+      <div class="chart-box"><canvas id="c-power" role="img" aria-label="Chance of detecting the chosen improvement against years of monitoring"></canvas></div>
+      <p class="takeaway" id="p-take"></p>
+      <p class="muted small" style="margin-top:8px">Worked out from the year-to-year spread of the <span class="term" data-term="Flow-weighted">strength</span> of the water in each record, with ten years of monitoring before the change. &ldquo;Reasonably sure&rdquo; means <span class="term" data-term="Statistical power">8 chances in 10</span> of the change showing up clearly.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <h2>Expected change against what can be seen</h2>
+    <p class="section-intro">Garvey Glenn has <span data-fill="bermCount">&ndash;</span> berms and <span data-fill="waterways">&ndash;</span> grassed waterways on record. The berms with a recorded size treat <span data-fill="treated">&ndash;</span> of the land above the gauge (perhaps <span data-fill="treatedAll">&ndash;</span> counting the rest). Berms trap soil, and the phosphorus attached to it, on that share of the land only.</p>
+    <figure class="figure" style="margin-top:14px">
+      <h3>Lower phosphorus at the gauge, after ten years of monitoring</h3>
+      <div class="compare-bars" id="expected-bars" style="margin-top:12px"></div>
+      <p class="takeaway"><strong>What it shows.</strong> The change expected from the berms (<span data-fill="berms">&ndash;</span>) falls inside the range that stays hidden (<span data-fill="detect">&ndash;</span> at the three best records). So the lack of a visible improvement is what we should expect at this stage. It is a finding about what monitoring can detect, not about the value of the practices. The records cannot rule out that the effect is smaller than expected.</p>
+    </figure>
+    <div class="grid c3" style="margin-top:20px">
+      <div class="card"><h3>Hidden</h3><p>Year-to-year weather swings are larger than the expected effect.</p></div>
+      <div class="card"><h3>Delayed</h3><p><span class="term" data-term="Legacy nutrients">Legacy nutrients</span> in soil, ditches and groundwater keep leaking after practices improve.</p></div>
+      <div class="card"><h3>Partly out of reach</h3><p><span data-fill="dissolvedShare">&ndash;</span> of the phosphorus is dissolved. It does not settle behind a berm, and neither does nitrate.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <h2>Why storm sampling matters</h2>
+    <p class="section-intro">We took the three best records and pretended fewer samples had been collected, then re-estimated the yearly amount of phosphorus. The taller the bar, the more often the estimate lands close to the truth.</p>
+    <figure class="figure" style="margin-top:14px">
+      <div class="chart-box"><canvas id="c-design" role="img" aria-label="How often different sampling schedules give a yearly phosphorus estimate close to the truth"></canvas></div>
+      <p class="takeaway"><strong>What it shows.</strong> One bottle a month misses the storms and under-estimates the yearly amount, often badly. Adding four bottles from each of six storms a year gets close to the truth in nearly every year, with fewer bottles than weekly sampling. Storm sampling is what keeps the picture sharp.</p>
+    </figure>
+  </div>
+</section>
+
+</main>
+<div id="site-footer"></div>
+<script src="assets/data/site_data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

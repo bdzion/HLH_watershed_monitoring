@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The data | Healthy Lake Huron watershed monitoring</title>
+<meta name="description" content="Who collected the monitoring records, how they were checked and prepared, and what is still uncertain.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="data">
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="page-head">
+  <div class="wrap">
+    <span class="eyebrow">The data</span>
+    <h1>Where the numbers come from</h1>
+    <p class="lead">Five conservation authorities collected the records. Each stores data in its own way, so everything was put on one clock and one set of units, checked against the other records, and every decision was written down.</p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <h2>Who collected what</h2>
+    <div class="grid c4" style="margin:18px 0 22px">
+      <div class="stat"><span class="big" data-fill="gaugeYears">&ndash;</span><span class="label">years of flow across <span data-fill="gauges">&ndash;</span> gauges</span></div>
+      <div class="stat"><span class="big" data-fill="samples">&ndash;</span><span class="label">water samples</span></div>
+      <div class="stat"><span class="big" data-fill="results">&ndash;</span><span class="label">lab and field results</span></div>
+      <div class="stat"><span class="big" data-fill="stormShare">&ndash;</span><span class="label">of samples taken in storms</span></div>
+    </div>
+    <div class="grid c2">
+      <figure class="figure">
+        <h3>Water samples taken each year</h3>
+        <p class="how">Sampling was heaviest from 2013 to 2017 and has been about a third of that since 2019.</p>
+        <div class="chart-box"><canvas id="c-partners" role="img" aria-label="Water samples per year by conservation authority"></canvas></div>
+      </figure>
+      <div class="card">
+        <h3>The partners</h3>
+        <div class="table-scroll"><table class="data"><thead><tr><th>Conservation authority</th><th class="num">Stream gauges</th><th class="num">Water samples</th></tr></thead><tbody id="partner-table"></tbody></table></div>
+        <p class="muted small" style="margin-top:10px">A sample is one bottle of water from one place at one time. Each sample is tested for several things, which is why there are many more results than samples.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <h2>From partner files to clean data</h2>
+    <p class="section-intro">The same steps were applied to every watershed.</p>
+    <ol class="steps" style="margin-top:18px">
+      <li><h3>List everything</h3><p>Every file received (<span data-fill="files">&ndash;</span> in the latest delivery) was listed with its size, date and a digital fingerprint, so any later change can be spotted. The partners' files were never edited.</p></li>
+      <li><h3>One clock, one set of units</h3><p>Flow, rain and water level were put on standard time and into common units, and averaged to the hour. Lab results were given common names and units.</p></li>
+      <li><h3>Check and flag</h3><p>Impossible values, duplicates and results with no date were set aside, not deleted. Results too small for the lab to measure were marked (<span class="term" data-term="Below detection">below detection</span>).</p></li>
+      <li><h3>Fill only what can be filled safely</h3><p>Gaps of a few hours in flow were bridged with a straight line. Longer gaps were left empty. Missing rain was never counted as a dry day. Every filled or rebuilt value says so (<span class="term" data-term="Gap filling">gap filling</span>).</p></li>
+      <li><h3>Match each sample to the flow</h3><p>Each water sample was paired with the stream flow in the hour it was taken, so that the amount carried can be worked out.</p></li>
+      <li><h3>Say what each record can support</h3><p>For every watershed and every kind of question we recorded whether the data are solid, usable with care, good only for a first look, or not enough.</p></li>
+    </ol>
+    <div class="grid c2" style="margin-top:20px">
+      <div class="stat"><span class="big" data-fill="decisions">&ndash;</span><span class="label">cleaning decisions written down</span><span class="why">Each with the reason and the number of records affected.</span></div>
+      <div class="stat"><span class="big" data-fill="checks">&ndash;</span><span class="label">checks run on the finished data</span><span class="why">Row counts, ranges, and re-working totals from scratch. All pass.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="flags">
+  <div class="wrap">
+    <h2>Three things still being checked</h2>
+    <p class="section-intro">Careful checking turned up three questions that matter for the results. They are being raised with the conservation authorities.</p>
+    <div style="margin-top:16px">
+      <details class="acc" open>
+        <summary>The Gully Creek flow gauge</summary>
+        <p><span class="big"><span data-fill="gullyBefore">&ndash;</span> &rarr; <span data-fill="gullyAfter">&ndash;</span></span></p>
+        <p>Share of the rain that the gauge says left as stream flow, before and after a 9 cm drop in the recorded water level in December 2021. The earlier figure is more than a watershed in this area can yield, and after the drop Gully Creek behaves like its neighbour Garvey Glenn. The simplest explanation is that the gauge read about 9 cm too high before the drop, which would make the earlier flows about twice too large. This is our reading of the evidence and has not yet been confirmed.</p>
+        <p class="muted">What it affects: yearly amounts and amounts per hectare at Gully Creek before 2022. The shape and timing of storms, and the strength of the water, are affected much less.</p>
+      </details>
+      <details class="acc">
+        <summary>Dissolved phosphorus since mid-2024</summary>
+        <p><span class="big"><span data-fill="phosBefore">&ndash;</span> &rarr; <span data-fill="phosAfter">&ndash;</span></span></p>
+        <p>Share of samples in which the lab's dissolved phosphorus is higher than its total phosphorus, before and after July 2024. A part cannot be bigger than the whole, so the later results are probably measured on unfiltered water. They have been set aside, which means <span class="term" data-term="Dissolved reactive phosphorus">dissolved phosphorus</span> currently ends in mid-2024 at four streams.</p>
+      </details>
+      <details class="acc">
+        <summary>The land draining to three gauges</summary>
+        <p><span class="big">3 of 6</span></p>
+        <p>For Tricks Creek, South Pine River and Shashawandah Creek the <span class="term" data-term="Contributing">area draining to the gauge</span> has not been mapped. Until it is, we can say how strong the water is and how much passes, but not how much leaves each hectare (the <span class="term" data-term="Yield">yield</span>).</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <h2>What each record can support</h2>
+    <p class="section-intro">Not every record can answer every question. Select any cell to see the reason.</p>
+    <p class="legend-row" style="margin:12px 0"><span><span class="chip full">Solid</span></span><span><span class="chip qual">Usable with care</span></span><span><span class="chip expl">First look only</span></span><span><span class="chip none">Not possible yet</span></span></p>
+    <div class="card" style="padding:0;overflow:hidden"><div class="table-scroll"><table class="data matrix" id="matrix"></table></div></div>
+    <div class="card tint" id="basis" style="margin-top:14px" aria-live="polite"><span class="muted">Select a cell in the table to see why it has that rating.</span></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="callout info"><strong>No raw data here.</strong> This site shows summaries only. The monitoring records belong to the conservation authorities that collected them and are shared under their own conditions. See the <a href="terms.html">terms of use</a>.</div>
+  </div>
+</section>
+
+</main>
+<div id="site-footer"></div>
+<script src="assets/data/site_data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

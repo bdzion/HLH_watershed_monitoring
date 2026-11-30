@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Healthy Lake Huron watershed monitoring: what the streams tell us</title>
+<meta name="description" content="A plain-language guide to more than a decade of stream monitoring in farm watersheds draining to Lake Huron.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="home">
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Healthy Lake Huron &middot; watershed monitoring</span>
+    <h1>What a decade of stream monitoring tells us</h1>
+    <p class="lead">Five conservation authorities have measured the flow, rain and water quality of small farm streams that drain to Lake Huron since about 2011. This site explains, in plain language, what those measurements show and what should happen next.</p>
+    <div class="cta">
+      <a class="btn" href="#short">The short version</a>
+      <a class="btn ghost" href="watersheds.html">Explore a watershed</a>
+      <a class="btn ghost" href="change.html">Is it improving?</a>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="grid c4">
+      <div class="stat"><span class="big" data-fill="gaugeYears">&ndash;</span><span class="label">years of stream flow, added across six gauges</span><span class="why">Recorded every few minutes, day and night.</span></div>
+      <div class="stat"><span class="big" data-fill="samples">&ndash;</span><span class="label">water samples</span><span class="why">Taken at <span data-fill="stations">&ndash;</span> stations in seven watersheds.</span></div>
+      <div class="stat"><span class="big" data-fill="stormShare">&ndash;</span><span class="label">of samples taken during storms</span><span class="why">By machines that fill bottles as the water rises.</span></div>
+      <div class="stat"><span class="big" data-fill="results">&ndash;</span><span class="label">lab and field results</span><span class="why">Checked and put on one common footing.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt" id="short">
+  <div class="wrap">
+    <span class="eyebrow">The short version</span>
+    <h2>Five things the records tell us</h2>
+    <div class="grid c3" style="margin-top:20px">
+      <div class="card"><span class="num-badge">1</span><h3>The streams are not alike</h3><p>One day after a storm peak, flow is back down to <strong data-fill="garveyAfter">&ndash;</strong> of the peak at Garvey Glenn but still at <strong data-fill="tricksAfter">&ndash;</strong> at Tricks Creek. Some streams are <span class="term" data-term="Flashiness">flashy</span>; others are steady.</p></div>
+      <div class="card"><span class="num-badge">2</span><h3>Phosphorus and soil leave in storms</h3><p>The wettest tenth of the time carries <strong data-fill="tpTop10">&ndash;</strong> of the <span class="term" data-term="Total phosphorus">phosphorus</span>. Most of it leaves between November and April.</p></div>
+      <div class="card"><span class="num-badge">3</span><h3>The water is above the guidelines</h3><p>Phosphorus is above the Ontario objective in <strong data-fill="tpOver">&ndash;</strong> of samples, and <span class="term" data-term="Nitrate">nitrate</span> above the federal guideline in <strong data-fill="nitrateOver">&ndash;</strong>.</p></div>
+      <div class="card"><span class="num-badge gold">4</span><h3>No improvement can be seen yet &ndash; and that is expected</h3><p>The berms built so far should lower phosphorus at the outlet by roughly <strong data-fill="berms">&ndash;</strong>. Weather makes the numbers swing by more than that, so a change that size stays hidden for now. It does not mean the practices are failing.</p></div>
+      <div class="card"><span class="num-badge">5</span><h3>Nitrate behaves differently</h3><p>Nitrate depends on the watershed, not on the storm, and it has been rising at Garvey Glenn (<strong data-fill="garveyNitrate">&ndash;</strong>). Practices that trap soil do not stop it.</p></div>
+      <div class="card dark"><h3>What comes next</h3><p>Keep measuring, measure at the field edge and the stream outlet together, and add a <span class="term" data-term="Watershed model" style="border-color:#f2b134">watershed model</span> to connect the two.</p><p><a href="next.html" style="color:#fff;font-weight:700">See the plan &rarr;</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <span class="eyebrow">The watersheds</span>
+    <h2>Where the monitoring happens</h2>
+    <p class="section-intro">Each coloured area is a <span class="term" data-term="Contributing">watershed</span>: the land that drains to one stream. Choose one from the list or the map to see a short description. Only the main stream gauges are shown.</p>
+    <div class="map-layout" style="margin-top:18px">
+      <div>
+        <div id="map" role="region" aria-label="Map of the monitored watersheds"></div>
+        <p class="small muted" style="margin-top:8px"><button class="btn plain" id="map-reset" type="button">Show all watersheds</button> &nbsp; Zoom with the + and &minus; buttons. The dashed outline at Tricks Creek is a reporting area, not the land draining to the gauge.</p>
+      </div>
+      <div class="map-panel">
+        <ul class="ws-list" id="ws-list" aria-label="Watersheds"></ul>
+        <div class="card" id="ws-info" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <span class="eyebrow">Find your way</span>
+    <h2>What would you like to know?</h2>
+    <div class="grid c3" style="margin-top:20px">
+      <a class="card" href="watersheds.html"><h3>How does one stream behave?</h3><p>A profile of each watershed: its storms, its water quality, what was measured and what to keep in mind.</p><span class="more">Watersheds &rarr;</span></a>
+      <a class="card" href="compare.html"><h3>How do the streams differ?</h3><p>Pick a measure and compare them side by side. Watch one real storm pass six gauges.</p><span class="more">Compare &rarr;</span></a>
+      <a class="card" href="change.html"><h3>Is the water getting better?</h3><p>What has changed so far, and a tool to see how long it would take to detect an improvement.</p><span class="more">Is it improving? &rarr;</span></a>
+      <a class="card" href="data.html"><h3>Can I trust the numbers?</h3><p>Who collected what, how the records were checked, and what is still uncertain.</p><span class="more">The data &rarr;</span></a>
+      <a class="card" href="next.html"><h3>What happens next?</h3><p>Why monitoring must continue, and why a computer model of the watersheds is the next step.</p><span class="more">What comes next &rarr;</span></a>
+      <a class="card" href="glossary.html"><h3>What does that word mean?</h3><p>Every technical term on this site, explained in a sentence or two. Words with a dotted underline show their meaning when you point at them.</p><span class="more">Glossary &rarr;</span></a>
+    </div>
+    <p class="callout" style="margin-top:26px"><strong>Please read these results as preliminary.</strong> They have not been peer reviewed, and three questions are still being checked with the conservation authorities (see <a href="data.html#flags">The data</a>). The site shows summaries only; the underlying monitoring data belong to the conservation authorities and are not provided here.</p>
+  </div>
+</section>
+
+</main>
+<div id="site-footer"></div>
+<script src="assets/data/site_data.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

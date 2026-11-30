@@ -1,0 +1,6 @@
+# local tooling, never part of the site
+.claude/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

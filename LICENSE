@@ -1,0 +1,48 @@
+Healthy Lake Huron watershed monitoring - website and repository
+Copyright (c) 2026 Healthy Lake Huron watershed monitoring project. All rights reserved.
+
+NOTICE OF OWNERSHIP AND PERMITTED USE
+
+1. Ownership. The text, figures, charts, maps, page design, computer code and data
+   files in this repository, and the website published from it (together, "the
+   Work"), are proprietary. No licence, open-source or otherwise, is granted.
+
+2. Monitoring data. The monitoring records summarized in the Work were collected by,
+   and remain the property of, the conservation authorities that collected them:
+   Ausable Bayfield Conservation Authority, Maitland Valley Conservation Authority,
+   Saugeen Valley Conservation Authority, St. Clair Region Conservation Authority and
+   Grey Sauble Conservation Authority. Those records are subject to each authority's
+   own conditions for sharing data. The Work contains summaries only.
+
+3. Permitted use. You may view the website in a web browser for your own information
+   and you may share a link to it.
+
+4. Prohibited use. Without the prior written permission of the owner, you may not:
+   (a) copy, download for redistribution, republish, translate or adapt any part of
+       the Work;
+   (b) extract, scrape or harvest the numbers behind the charts, or combine them into
+       another data set;
+   (c) use any part of the Work to train, test or supply a computer system, including
+       machine-learning models;
+   (d) present any part of the Work as your own, or remove this notice;
+   (e) use the Work for commercial purposes.
+   Being able to view, clone or download a file does not grant any right to reuse it.
+
+5. Status. The results are preliminary, have not been peer reviewed and are subject
+   to change. They are provided for information only and must not be relied on for
+   regulatory, legal, financial or engineering decisions.
+
+6. No warranty. The Work is provided "as is", without warranty of any kind, express
+   or implied. To the extent permitted by law, the owner and the contributing
+   conservation authorities accept no liability for any loss or damage arising from
+   the use of the Work.
+
+7. Third-party components. The website loads Chart.js (MIT licence) and Leaflet
+   (BSD 2-Clause licence) from public hosts, and map tiles (c) OpenStreetMap
+   contributors (Open Database Licence). These components are not part of the Work
+   and remain subject to their own licences.
+
+8. Contact. Requests for permission should be sent to the project team through the
+   owner of this repository.
+
+This notice is a plain statement of ownership and permitted use. It is not legal advice.

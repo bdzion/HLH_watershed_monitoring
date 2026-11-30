@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Compare the streams | Healthy Lake Huron watershed monitoring</title>
+<meta name="description" content="Compare the monitored streams side by side: how fast they respond to rain, what they carry, and where it comes from.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="compare">
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="page-head">
+  <div class="wrap">
+    <span class="eyebrow">Compare</span>
+    <h1>How the streams differ</h1>
+    <p class="lead">The streams differ most in two ways: how quickly they rise and fall after rain, and how much nitrate they carry. Phosphorus and soil leave in storms everywhere.</p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <h2>Pick a measure</h2>
+    <p class="section-intro">Choose what to compare. The bars are sorted from lowest to highest.</p>
+    <figure class="figure" style="margin-top:14px">
+      <div class="controls"><label for="metric">Compare the streams by</label><select id="metric"></select></div>
+      <div class="chart-box"><canvas id="c-metric" role="img" aria-label="Bar chart comparing the streams on the chosen measure"></canvas></div>
+      <p class="takeaway" id="metric-take"></p>
+      <div id="metric-num"></div>
+    </figure>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <h2>How fast does each stream respond to rain?</h2>
+    <p class="section-intro">Every storm in each record was lined up at its peak and scaled so the peak equals 100%. The line shows the typical storm at each gauge, from one day before the peak to three days after. Click a name in the legend to hide or show a stream.</p>
+    <figure class="figure" style="margin-top:14px">
+      <div class="controls"><button class="pill" id="shape-all" aria-pressed="true" type="button">All storms</button><button class="pill" id="shape-top" aria-pressed="false" type="button">The ten largest storms</button></div>
+      <div class="chart-box tall"><canvas id="c-shapes" role="img" aria-label="Typical storm shape at each gauge"></canvas></div>
+      <p class="takeaway"><strong>What it shows.</strong> Gully Creek and Garvey Glenn drop quickly: they are <span class="term" data-term="Flashiness">flashy</span> streams. Tricks Creek holds its flow for longer. A fast stream moves soil and phosphorus in short bursts that only a <span class="term" data-term="Storm">storm sampler</span> can catch.</p>
+    </figure>
+
+    <h2 style="margin-top:40px">One real storm</h2>
+    <p class="section-intro">Rain on <span id="storm-date"></span> reached every watershed. Blue bars, drawn downward from the top, are the rain measured at the gauge each hour; the coloured line is the stream.</p>
+    <figure class="figure" style="margin-top:14px">
+      <div class="controls"><label for="storm-ws">Show the storm at</label><select id="storm-ws"></select></div>
+      <div class="chart-box tall"><canvas id="c-onestorm" role="img" aria-label="Rain and stream flow during one storm"></canvas></div>
+      <p class="takeaway" id="storm-take"></p>
+    </figure>
+    <p class="section-intro" style="margin-top:14px">The same rain makes more flow in the cold season. At Garvey Glenn about <strong data-fill="coldRunoff">&ndash;</strong> of storm rain runs off quickly from November to April, against <strong data-fill="warmRunoff">&ndash;</strong> from May to October, when crops and dry soil take up more of it.</p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <h2>Strength of the water in spring and summer</h2>
+    <p class="section-intro">The <span class="term" data-term="Flow-weighted">strength</span> of the water from March to July each year. This is the season that matters most for algae in the lake, and strength is the fairest single number for comparing years.</p>
+    <figure class="figure" style="margin-top:14px">
+      <div class="controls"><label for="spring-measure">Show</label><select id="spring-measure"></select></div>
+      <div class="chart-box tall"><canvas id="c-spring" role="img" aria-label="March to July strength by year for each stream"></canvas></div>
+      <p class="takeaway"><strong>What it shows.</strong> Tricks Creek is steady near <span data-fill="tricksTp">&ndash;</span> mg/L of phosphorus. No stream is clearly falling. Gully Creek is the most variable, and its values after 2021 rest on a different flow basis (see <a href="data.html#flags">The data</a>).</p>
+    </figure>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <h2>Where does it come from?</h2>
+    <p class="section-intro">In Gully Creek, water was also sampled at a <span class="term" data-term="Tile drain">tile-drain</span> outlet, at the edge of a field and behind <span class="term" data-term="Berm">berms</span>, on the same days as the creek. A bar above the dashed line means the water there was stronger than in the creek; below it, weaker.</p>
+    <figure class="figure" style="margin-top:14px">
+      <div class="chart-box tall"><canvas id="c-within" role="img" aria-label="Concentration at places inside the watersheds compared with the creek"></canvas></div>
+      <p class="takeaway"><strong>What it shows.</strong> Water at the field edge is the richest in phosphorus and soil. Tile-drain water carries about half the phosphorus and a third of the soil, but just as much nitrate. Water ponded behind berms is surface runoff: rich in soil, poor in nitrate. These are concentrations only. Without flow measurements at those places we cannot yet say how much each source adds up to.</p>
+      <div id="within-num"></div>
+    </figure>
+    <div class="grid c2" style="margin-top:20px">
+      <div class="card"><h3>What drives phosphorus?</h3><p>The size of the storm. Across <span data-fill="stormsInModel">&ndash;</span> sampled storms in five watersheds, storm size alone explains <strong data-fill="stormExplains">&ndash;</strong> of the differences in phosphorus between storms.</p></div>
+      <div class="card"><h3>What drives nitrate?</h3><p>The watershed. Which stream the storm is in explains <strong data-fill="wsExplainsNitrate">&ndash;</strong> of the differences in nitrate, and the size of the storm almost nothing.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="site-footer"></div>
+<script src="assets/data/site_data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
