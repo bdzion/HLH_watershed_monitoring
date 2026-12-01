@@ -8,16 +8,38 @@ A plain-language website that explains more than a decade of stream monitoring b
 
 | Path | Contents |
 |---|---|
-| `index.html` | Home: key findings, map of the watersheds, ways into the site |
-| `watersheds.html` | One profile per watershed: storms, water quality, what was measured, cautions |
-| `compare.html` | Side-by-side comparison, storm shapes, one real storm, sources inside the watershed |
-| `change.html` | Trends so far, and a tool showing how long it takes to detect an improvement |
+| `index.html` | Home: policy setting, two audience routes, five findings with the process behind each, map of the watersheds |
+| `watersheds.html` | One profile per watershed: hydrological signature, storms, water quality and its spread, detectability on three bases, coverage, cautions |
+| `compare.html` | The comparison explorer: sortable signature matrix, side-by-side profiles, ranking on any measure, concentration distributions, seasonality, storm response, one real storm, sources inside the watershed |
+| `pathways.html` | How water, soil, phosphorus and nitrate move from a field to the lake, and which practice acts on which route |
+| `change.html` | Trends so far, how long an improvement would take to detect, and how the answer changes with the reporting basis |
+| `next.html` | The plan: monitoring, analysis, watershed model, practice options, indicators, reporting needs |
 | `data.html` | Who collected what, how the records were prepared, open questions, what each record supports |
-| `next.html` | The plan: monitoring, analysis, watershed model, practice options, indicators |
-| `glossary.html` | Searchable plain-language glossary |
+| `glossary.html` | Searchable plain-language glossary (generated terms plus the hand-maintained additions) |
+| `references.html` | The published sources behind the watershed science used on the site, with DOIs |
 | `terms.html` | Ownership and permitted use |
-| `assets/style.css`, `assets/app.js` | Styles and behaviour; no build step |
-| `assets/data/site_data.js` | The numbers behind the site (summaries only) |
+| `assets/style.css` | Styles; no build step |
+| `assets/app.js` | Core behaviour: layout, map, watershed profiles, charts, glossary tooltips |
+| `assets/explore.js` | The comparison explorer, the pathways page, and the signature, distribution and detectability panels |
+| `assets/data/site_data.js` | **Generated.** The numbers behind the site (summaries only) |
+| `assets/data/context.js` | **Hand-maintained.** Watershed and management context, terminology, policy framing, glossary additions, references. No numbers |
+
+## Two data files, and why
+
+`site_data.js` is written by the analysis package and is overwritten every time the analysis
+is rerun. `context.js` is written by hand and is never overwritten. The split keeps the
+interpretation — pathways, policy context, terminology, references, claim-status labels —
+out of the generated file, so refreshing the results cannot silently drop the framing, and
+editing the framing cannot silently change a number.
+
+Rules of thumb when editing:
+
+- A number, a date, a count, a watershed statistic → it belongs in the analysis package, not here.
+- A definition, a caveat, a reference, a policy statement, a glossary entry → `context.js`.
+- Every statement in `context.js` carries a `status` of `measured`, `established`, `inference`
+  or `open`, which the site renders as a visible label. Keep that honest when adding to it.
+- `context.js` records DOIs only where they have been confirmed. Where one is unknown, set
+  `doi: null` and say so in `doi_note` rather than guessing.
 
 ## What is deliberately not here
 
@@ -34,6 +56,11 @@ python s14_site_data.py <analysis package folder> <this repository folder>
 ```
 
 Add `--include-sauble` only once Grey Sauble Conservation Authority has given written permission.
+
+The refresh rewrites `site_data.js` only. `context.js`, which holds the watershed and
+management context, is left untouched, so the framing survives a reanalysis. After a
+refresh, check that nothing in `context.js` quotes a figure that has moved: it is written to
+avoid hard-coded numbers, and anything illustrative is read from `site_data.js` at run time.
 
 ## Viewing the site
 

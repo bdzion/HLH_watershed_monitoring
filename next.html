@@ -11,6 +11,7 @@
 <body data-page="next">
 <a class="skip" href="#main">Skip to content</a>
 <div id="site-header"></div>
+<div id="page-nav"></div>
 <main id="main">
 
 <section class="page-head">
@@ -50,8 +51,11 @@
       <div class="card"><span class="num-badge">2</span><h3>Carry effects from the field to the outlet</h3><p>A berm acts on one field. The lake receives what leaves the stream mouth. Between the two lie tile drains, ditches and years of delay. The model follows water and nutrients along that path.</p></div>
       <div class="card"><span class="num-badge">3</span><h3>Estimate effects too small to see</h3><p>The change expected from the practices built so far (<span data-fill="berms">&ndash;</span>) is smaller than what the records can detect (<span data-fill="detect">&ndash;</span>). A model can estimate it, and say when monitoring should be able to confirm it.</p></div>
       <div class="card"><span class="num-badge">4</span><h3>Reach places and times nobody measured</h3><p>Branches of the stream without a station, the years before the practices were built, a wetter future climate, and practice plans that do not exist yet.</p></div>
+      <div class="card"><span class="num-badge">5</span><h3>Supply the delivery ratio</h3><p>A reduction measured at a field edge is larger than the reduction seen at the stream mouth, because only part of what leaves a field reaches the outlet. That share &mdash; the <span class="term" data-term="Delivery ratio">delivery ratio</span> &mdash; cannot be measured at either end. A model that routes water and material along the <a href="pathways.html">pathways</a> supplies it, and without it field-edge results cannot honestly be scaled up.</p></div>
+      <div class="card"><span class="num-badge">6</span><h3>Handle practices that do not add up</h3><p>Two practices on the same water deliver less than their two efficiencies added together, because the upslope one changes what arrives at the downslope one (<span class="term" data-term="Non-additivity">non-additivity</span>). Combinations have to be simulated together, not summed, or the programme will be credited with reductions it did not achieve.</p></div>
     </div>
     <p class="callout info" style="margin-top:20px"><strong>The two work together.</strong> Measurements keep the model honest. The model explains what measurements alone cannot. A model is only as good as the records it is tuned against, which is one more reason to keep monitoring.</p>
+    <div class="card" style="margin-top:20px"><h3>How the model should be judged, agreed before it is built</h3><p>A model can be tuned until it reproduces almost any record, so the test has to be set in advance. The plan is to state the warm-up, calibration and validation periods up front, hold back years the model has never seen, calibrate against more than one station and more than one measure where the data allow, and report performance separately for the winter and spring high flows that carry most of the load &mdash; not only for the record as a whole, which can hide poor cold-season performance. Published criteria for what counts as satisfactory, rather than criteria chosen after the results are in, will be used and named. <a href="references.html#moriasi2015">source</a></p><p class="small muted" style="margin:0">The sequence also matters: Garvey Glenn first, because it has the most complete record and a dated practice inventory; then Gully Creek, because its tile-drain, field-edge and berm stations are the only way to test whether the model carries an effect correctly from a field to the outlet.</p></div>
   </div>
 </section>
 
@@ -88,12 +92,24 @@
         <tr><td><strong>Share of storms that were sampled</strong></td><td>The health of the monitoring itself.</td></tr>
       </tbody>
     </table></div>
+    <p class="section-intro" style="margin-top:18px">Two of these indicators respond immediately and the rest respond slowly, which is the point of having both. The share of land covered by practices moves the year the work is done. The stream indicators move years later, if at all, and until they do the honest report says so and names the smallest change the record could have shown.</p>
+    <div id="reporting" style="margin-top:20px"></div>
+  </div>
+</section>
+
+<section class="block alt" id="setting">
+  <div class="wrap">
+    <h2>The setting this reporting sits in</h2>
+    <p class="section-intro">What can be promised depends on what has been agreed. This is the partnership these watersheds are monitored under, and the reference values the results are compared against.</p>
+    <div id="policy" style="margin-top:20px"></div>
   </div>
 </section>
 
 </main>
 <div id="site-footer"></div>
 <script src="assets/data/site_data.js"></script>
+<script src="assets/data/context.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/explore.js"></script>
 </body>
 </html>

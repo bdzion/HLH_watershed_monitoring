@@ -11,13 +11,14 @@
 <body data-page="change">
 <a class="skip" href="#main">Skip to content</a>
 <div id="site-header"></div>
+<div id="page-nav"></div>
 <main id="main">
 
 <section class="page-head">
   <div class="wrap">
     <span class="eyebrow">Is it improving?</span>
     <h1>What has changed, and what could we see?</h1>
-    <p class="lead">No drop in phosphorus or soil can be seen at any stream outlet yet. The records also show why: the change expected from the conservation practices built so far is smaller than the swings that weather causes from year to year.</p>
+    <p class="lead">No drop in phosphorus or soil can be seen at any stream outlet yet. The records also show why, and the second finding is more useful than the first: the change expected from the conservation practices built so far is smaller than the swings that weather causes from year to year, so a real improvement of that size would be invisible in a record of this length. &ldquo;No change found&rdquo; and &ldquo;no change happened&rdquo; are different statements, and only the first is supported here.</p>
   </div>
 </section>
 
@@ -58,16 +59,31 @@
 <section class="block">
   <div class="wrap">
     <h2>Expected change against what can be seen</h2>
-    <p class="section-intro">Garvey Glenn has <span data-fill="bermCount">&ndash;</span> berms and <span data-fill="waterways">&ndash;</span> grassed waterways on record. The berms with a recorded size treat <span data-fill="treated">&ndash;</span> of the land above the gauge (perhaps <span data-fill="treatedAll">&ndash;</span> counting the rest). Berms trap soil, and the phosphorus attached to it, on that share of the land only.</p>
+    <p class="section-intro">Garvey Glenn has <span data-fill="bermCount">&ndash;</span> berms and <span data-fill="waterways">&ndash;</span> grassed waterways on record. The berms with a recorded size treat <span data-fill="treated">&ndash;</span> of the land above the gauge (perhaps <span data-fill="treatedAll">&ndash;</span> counting the rest). Berms trap soil, and the phosphorus attached to it, on that share of the land only &mdash; and only the part of it that arrives over the surface.</p>
+    <p class="callout info"><strong>The expected range is an estimate, not a measurement.</strong> It is calculated in the technical report rather than on this site. The assumptions behind it &mdash; in particular the share of land treated and the performance assumed for each berm &mdash; should be read there before the figure is quoted, because the whole comparison below depends on them.</p>
     <figure class="figure" style="margin-top:14px">
       <h3>Lower phosphorus at the gauge, after ten years of monitoring</h3>
       <div class="compare-bars" id="expected-bars" style="margin-top:12px"></div>
       <p class="takeaway"><strong>What it shows.</strong> The change expected from the berms (<span data-fill="berms">&ndash;</span>) falls inside the range that stays hidden (<span data-fill="detect">&ndash;</span> at the three best records). So the lack of a visible improvement is what we should expect at this stage. It is a finding about what monitoring can detect, not about the value of the practices. The records cannot rule out that the effect is smaller than expected.</p>
     </figure>
     <div class="grid c3" style="margin-top:20px">
-      <div class="card"><h3>Hidden</h3><p>Year-to-year weather swings are larger than the expected effect.</p></div>
-      <div class="card"><h3>Delayed</h3><p><span class="term" data-term="Legacy nutrients">Legacy nutrients</span> in soil, ditches and groundwater keep leaking after practices improve.</p></div>
-      <div class="card"><h3>Partly out of reach</h3><p><span data-fill="dissolvedShare">&ndash;</span> of the phosphorus is dissolved. It does not settle behind a berm, and neither does nitrate.</p></div>
+      <div class="card"><h3>Hidden</h3><p>Year-to-year weather swings are larger than the expected effect. At Garvey Glenn, the volume of water alone explains <strong data-fill="waterExplains">&ndash;</strong> of the difference in phosphorus between years.</p></div>
+      <div class="card"><h3>Delayed</h3><p><span class="term" data-term="Legacy nutrients">Legacy nutrients</span> in soil, ditch sediments and shallow groundwater keep supplying the stream after practices improve. Published work puts these <span class="term" data-term="Lag time">lags</span> at years to decades. <a href="references.html#vanmeter2017">source</a></p></div>
+      <div class="card"><h3>On the wrong route</h3><p>Dissolved phosphorus is <span data-fill="dissolvedShare">&ndash;</span> of the total here, and it does not settle out behind a berm. Neither does nitrate. Practices that work by letting particles settle cannot reach that fraction at all. <a href="pathways.html#levers">Which practice acts on which route &rarr;</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt" id="basis">
+  <div class="wrap">
+    <h2>It depends how you report it</h2>
+    <p class="section-intro">The same stream gives three different answers to &ldquo;what is the smallest change you could detect?&rdquo;, depending on how the result is expressed. Reporting only the most favourable of the three would overstate what these records can prove, so all three are here. Any future claim about improvement should name which basis it used.</p>
+    <figure class="figure" style="margin-top:14px">
+      <div id="basis-table"></div>
+    </figure>
+    <div class="grid c2" style="margin-top:20px">
+      <div class="card"><h3>Why the three disagree</h3><p>The <span class="term" data-term="Flow-weighted mean concentration">average strength of the water</span> divides the load by the water volume, which cancels most of the wet-year, dry-year swing and leaves the management signal easier to see. The <span class="term" data-term="Load">amount carried</span> keeps that swing in full, so it needs a much larger change before anything stands out. Individual sample concentrations sit in between and are also sensitive to how many samples were taken in each year.</p></div>
+      <div class="card tint"><h3>What follows for reporting</h3><p>Average strength is the right indicator for asking whether management is working. Amount carried is the right indicator for asking what the lake actually received. They are not interchangeable, and a programme that reports only loads has set itself a detection floor two to three times higher than it needed to.</p></div>
     </div>
   </div>
 </section>
@@ -86,7 +102,9 @@
 </main>
 <div id="site-footer"></div>
 <script src="assets/data/site_data.js"></script>
+<script src="assets/data/context.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/explore.js"></script>
 </body>
 </html>

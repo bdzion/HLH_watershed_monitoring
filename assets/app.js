@@ -3,7 +3,10 @@
 (function () {
   'use strict';
   var D = window.HLH;
-  var PAGES = [['index.html', 'Home', 'home'], ['watersheds.html', 'Watersheds', 'watersheds'], ['compare.html', 'Compare', 'compare'], ['change.html', 'Is it improving?', 'change'], ['data.html', 'The data', 'data'], ['next.html', 'What comes next', 'next'], ['glossary.html', 'Glossary', 'glossary']];
+  var CTX = window.HLH_CONTEXT || null;
+  var PAGES = [['index.html', 'Home', 'home'], ['watersheds.html', 'Watersheds', 'watersheds'], ['compare.html', 'Compare', 'compare'], ['pathways.html', 'Pathways', 'pathways'], ['change.html', 'Is it improving?', 'change'], ['next.html', 'What comes next', 'next'], ['data.html', 'The data', 'data'], ['glossary.html', 'Glossary', 'glossary']];
+  /* the generated glossary plus the hand-maintained additions in context.js */
+  function allTerms() { var g = (D && D.glossary) ? D.glossary.slice() : []; if (CTX && CTX.glossary_extra) g = g.concat(CTX.glossary_extra); return g.sort(function (a, b) { return a.term.localeCompare(b.term, 'en-CA'); }); }
   var MEASURE = { TP: 'Total phosphorus', SRP: 'Dissolved phosphorus', TSS: 'Sediment (soil in the water)', NIT: 'Nitrate' };
   var UNIT = { TP: 'mg/L', SRP: 'mg/L', TSS: 'mg/L', NIT: 'mg N/L' };
   var STATUS = { 'fully supported': ['full', 'Solid'], 'supported with qualifications': ['qual', 'Usable with care'], 'exploratory only': ['expl', 'First look only'], 'not supported': ['none', 'Not possible yet'] };
@@ -63,15 +66,25 @@
       el('div', { class: 'cols' },
         el('div', {}, el('h4', { text: 'About this site' }), el('p', { text: 'A plain-language guide to more than a decade of stream monitoring by five conservation authorities in watersheds draining to Lake Huron. Results are summaries; no raw data are provided here.' }), el('p', { class: 'small', text: 'Last updated ' + (D ? D.meta.built : '') + '.' })),
         el('div', {}, el('h4', { text: 'Explore' }), el('ul', {}, PAGES.map(function (p) { return el('li', {}, el('a', { href: p[0], text: p[1] })); }))),
-        el('div', {}, el('h4', { text: 'Use of this site' }), el('ul', {}, el('li', {}, el('a', { href: 'terms.html', text: 'Terms of use and ownership' })), el('li', {}, el('a', { href: 'glossary.html', text: 'Plain-language glossary' })), el('li', {}, el('a', { href: 'data.html', text: 'How the data were prepared' }))))),
+        el('div', {}, el('h4', { text: 'Use of this site' }), el('ul', {}, el('li', {}, el('a', { href: 'terms.html', text: 'Terms of use and ownership' })), el('li', {}, el('a', { href: 'glossary.html', text: 'Plain-language glossary' })), el('li', {}, el('a', { href: 'references.html', text: 'References and further reading' })), el('li', {}, el('a', { href: 'data.html', text: 'How the data were prepared' }))))),
       el('div', { class: 'legal', html: '&copy; 2026 Healthy Lake Huron watershed monitoring project. All rights reserved. The monitoring data belong to the conservation authorities that collected them. Nothing on this site may be copied, redistributed or reused without written permission. Map tiles &copy; OpenStreetMap contributors.' }))));
   }
   function tips() {
-    if (!D) return; var tip = el('div', { id: 'tip', role: 'tooltip' }); document.body.appendChild(tip);
-    function find(name) { name = name.toLowerCase(); return D.glossary.filter(function (g) { return g.term.toLowerCase().indexOf(name) === 0; })[0]; }
+    if (!D) return; var tip = el('div', { id: 'tip', role: 'tooltip' }); var TERMS = allTerms(); document.body.appendChild(tip);
+    function find(name) { name = name.toLowerCase(); return TERMS.filter(function (g) { return g.term.toLowerCase().indexOf(name) === 0; })[0]; }
     function show(e) { var t = e.currentTarget, g = find(t.getAttribute('data-term') || t.textContent); if (!g) return; tip.innerHTML = ''; tip.appendChild(el('strong', { text: g.term })); tip.appendChild(document.createTextNode(g.meaning)); tip.style.display = 'block'; var r = t.getBoundingClientRect(), w = Math.min(320, window.innerWidth - 24); tip.style.maxWidth = w + 'px'; var x = Math.max(12, Math.min(r.left + window.scrollX, window.scrollX + window.innerWidth - w - 12)); tip.style.left = x + 'px'; tip.style.top = (r.bottom + window.scrollY + 8) + 'px'; }
     function hide() { tip.style.display = 'none'; }
-    $$('.term').forEach(function (t) { t.setAttribute('tabindex', '0'); t.setAttribute('aria-describedby', 'tip'); t.addEventListener('mouseenter', show); t.addEventListener('focus', show); t.addEventListener('mouseleave', hide); t.addEventListener('blur', hide); t.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); }); });
+    function bind() {
+      $$('.term').forEach(function (t) {
+        if (t.getAttribute('data-tip-bound')) return; t.setAttribute('data-tip-bound', '1');
+        t.setAttribute('tabindex', '0'); t.setAttribute('aria-describedby', 'tip');
+        t.addEventListener('mouseenter', show); t.addEventListener('focus', show); t.addEventListener('mouseleave', hide); t.addEventListener('blur', hide);
+        t.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+      });
+    }
+    bind();
+    /* panels rendered later (watershed profiles, the comparison explorer) re-bind through this */
+    document.addEventListener('hlh:rendered', bind);
   }
   function fill() {
     if (!D) return; var c = chemWs(), f = flowWs(), T = D.totals, g = ws('garvey'), tr = ws('tricks');
@@ -163,6 +176,8 @@
         tiles.appendChild(stat(fmt(s.tp_top10) + '%', 'of phosphorus leaves in the wettest tenth of the time', 'The five biggest storms of a year carry about ' + fmt(s.top5_storms) + '%.'));
       }
       out.appendChild(tiles);
+      /* hydrological signature panel, filled by assets/explore.js */
+      out.appendChild(el('div', { id: 'ws-sig' }));
       /* typical storm */
       var cv = el('canvas', { id: 'c-storm', role: 'img', 'aria-label': 'Typical storm at ' + w.name + ' compared with the other streams' });
       var ctl = el('div', { class: 'controls' }, el('button', { class: 'pill', 'aria-pressed': 'true', text: 'All storms', on: { click: function () { mode = 'all'; draw(); } } }), el('button', { class: 'pill', 'aria-pressed': 'false', text: 'The ten largest storms', on: { click: function () { mode = 'top10'; draw(); } } }));
@@ -187,6 +202,8 @@
         two.appendChild(fig('How the water compares with guidelines', 'Four simple shares for this stream.', m));
       }
       out.appendChild(two);
+      /* concentration distributions and detectability, filled by assets/explore.js */
+      out.appendChild(el('div', { id: 'ws-dist' }));
       var md = [{ type: 'bar', label: 'Water', data: w.month_water, backgroundColor: rgba(w.color, 0.75), order: 2 }];
       if (w.has_chem) md.push({ type: 'line', label: 'Water samples', data: w.month_samples, borderColor: '#1f2a30', backgroundColor: '#1f2a30', borderWidth: 2, pointRadius: 3, tension: 0.25, order: 1 });
       chart('c-month', { type: 'bar', data: { labels: MONTHS, datasets: md }, options: { scales: { x: axis(''), y: axis('% of the yearly total', { beginAtZero: true }) }, plugins: { legend: { display: w.has_chem, position: 'bottom' }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + fmt(c.parsed.y, 1) + '% of the year'; } } } } } });
@@ -214,6 +231,7 @@
       var sup = el('ul', { class: 'clean', style: 'list-style:none;padding:0' });
       w.support.forEach(function (x) { var st = STATUS[x.status]; sup.appendChild(el('li', { style: 'display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start;margin-bottom:10px' }, el('span', {}, el('span', { class: 'chip ' + st[0], text: st[1] })), el('span', {}, el('strong', { text: question(x.analysis) }), el('br'), el('span', { class: 'muted small', text: plain(x.basis) + '.' })))); });
       out.appendChild(el('div', { class: 'grid c2', style: 'margin-top:20px' }, el('div', { class: 'card' }, el('h3', { text: 'What this record can and cannot tell us' }), sup), el('div', { class: 'card tint' }, el('h3', { text: 'Things to keep in mind' }), el('ul', { class: 'clean' }, w.cautions.map(function (c) { return el('li', { text: c }); })))));
+      document.dispatchEvent(new CustomEvent('hlh:watershed', { detail: w }));
     }
     function show(id, push) { var w = ws(id) || ws('garvey'); $$('button', pills).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-id') === w.id ? 'true' : 'false'); }); render(w); if (push) history.replaceState(null, '', '#' + w.id); }
     D.watersheds.forEach(function (w) { pills.appendChild(el('li', {}, el('button', { class: 'pill', 'data-id': w.id, 'aria-pressed': 'false', on: { click: function () { show(w.id, true); } } }, el('span', { class: 'dot', style: 'background:' + w.color }), w.name))); });
@@ -291,7 +309,12 @@
         track.appendChild(el('div', { style: 'position:absolute;top:-4px;bottom:-4px;width:2px;background:#1f2a30;left:' + pos(0) + '%' }));
         track.appendChild(el('div', { class: 'range-fill', style: 'left:' + pos(t.lo) + '%;width:' + (pos(t.hi) - pos(t.lo)) + '%;background:' + rgba(w.color, sig ? 0.95 : 0.45) }));
         track.appendChild(el('div', { style: 'position:absolute;top:7px;width:20px;height:20px;border-radius:50%;border:3px solid #fff;background:' + w.color + ';left:calc(' + pos(t.est) + '% - 10px)' }));
-        box.appendChild(el('div', { class: 'row' }, el('div', {}, el('strong', { text: w.name }), el('br'), el('span', { class: 'muted small', text: signed(t.est, 1) + '% a year (' + signed(t.lo, 1) + ' to ' + signed(t.hi, 1) + '), ' + t.first + '–' + t.last })), track));
+        box.appendChild(el('div', { class: 'row' }, el('div', {},
+          el('strong', { text: w.name }), el('br'),
+          el('span', { class: 'muted small', text: signed(t.est, 1) + '% a year (' + signed(t.lo, 1) + ' to ' + signed(t.hi, 1) + '), ' + t.first + '–' + t.last }),
+          /* which samples the trend was fitted to; blank where it is simply all of them */
+          (w.trend_note && w.trend_note !== 'All samples') ? el('span', { class: 'muted small', style: 'display:block;font-style:italic', text: w.trend_note }) : null
+        ), track));
       });
       host.appendChild(box); host.appendChild(el('div', { class: 'axis-ticks' }, el('span', { text: 'falling 20% a year' }), el('span', { text: 'no change' }), el('span', { text: 'rising 30% a year' })));
       $('#trend-take').innerHTML = '<strong>How to read it.</strong> The dot is the best estimate of the yearly change after allowing for wet and dry conditions; the bar is the range it very likely lies in. A bar that crosses the black line means no clear change. ' + (clear.length ? 'Clear change for ' + MEASURE[k].toLowerCase() + ': ' + clear.join('; ') + '.' : 'For ' + MEASURE[k].toLowerCase() + ', no stream shows a clear change.') + (k === 'SRP' ? ' Dissolved phosphorus at Tricks Creek sits close to the smallest amount the lab can measure, so its trend is not reliable.' : '') + (k === 'NIT' ? ' At Shashawandah Creek the lab method and the sampling changed in 2021, so the rise there is not yet established.' : '');
@@ -335,9 +358,32 @@
 
   /* ---------- glossary ---------- */
   function glossary() {
-    var box = $('#gloss'), q = $('#gloss-q'), n = $('#gloss-n');
-    function draw() { var s = q.value.trim().toLowerCase(), hits = D.glossary.filter(function (g) { return !s || g.term.toLowerCase().indexOf(s) >= 0 || g.meaning.toLowerCase().indexOf(s) >= 0; }); if (s) hits.sort(function (a, b) { return (a.term.toLowerCase().indexOf(s) >= 0 ? 0 : 1) - (b.term.toLowerCase().indexOf(s) >= 0 ? 0 : 1); }); box.innerHTML = ''; hits.forEach(function (g) { box.appendChild(el('li', {}, el('h3', { text: g.term }), el('p', { text: g.meaning }))); }); n.textContent = hits.length + ' of ' + D.glossary.length + ' terms'; }
+    var box = $('#gloss'), q = $('#gloss-q'), n = $('#gloss-n'), TERMS = allTerms();
+    function draw() { var s = q.value.trim().toLowerCase(), hits = TERMS.filter(function (g) { return !s || g.term.toLowerCase().indexOf(s) >= 0 || g.meaning.toLowerCase().indexOf(s) >= 0; }); if (s) hits.sort(function (a, b) { return (a.term.toLowerCase().indexOf(s) >= 0 ? 0 : 1) - (b.term.toLowerCase().indexOf(s) >= 0 ? 0 : 1); }); box.innerHTML = ''; hits.forEach(function (g) { box.appendChild(el('li', {}, el('h3', { text: g.term }), el('p', { text: g.meaning }))); }); n.textContent = hits.length + ' of ' + TERMS.length + ' terms'; }
     q.addEventListener('input', draw); draw();
+  }
+
+  /* ---------- "on this page" section nav, built from the page's own h2 headings ---------- */
+  function pageNav() {
+    var host = $('#page-nav'); if (!host) return;
+    var heads = $$('#main section.block h2').filter(function (h) { return h.offsetParent !== null || true; });
+    var items = [];
+    heads.forEach(function (h) {
+      var sec = h.closest('section'); if (!sec) return;
+      if (!sec.id) sec.id = 'sec-' + h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+      items.push([sec.id, h.textContent]);
+    });
+    if (items.length < 3) { host.remove(); return; }
+    host.appendChild(el('div', { class: 'wrap' },
+      el('span', { class: 'pn-label', text: 'On this page' }),
+      el('ul', {}, items.map(function (it) { return el('li', {}, el('a', { href: '#' + it[0], text: it[1] })); }))));
+    /* highlight the section currently in view */
+    if (!window.IntersectionObserver) return;
+    var links = {}; $$('a', host).forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { var a = links[e.target.id]; if (a && e.isIntersecting) { $$('a', host).forEach(function (x) { x.removeAttribute('aria-current'); }); a.setAttribute('aria-current', 'true'); } });
+    }, { rootMargin: '-120px 0px -65% 0px' });
+    items.forEach(function (it) { var n = document.getElementById(it[0]); if (n) obs.observe(n); });
   }
 
   /* ---------- start ---------- */
@@ -346,8 +392,18 @@
     if (!D) { $('#main').insertBefore(el('p', { class: 'callout', style: 'margin:20px', text: 'The results file did not load, so numbers and charts cannot be shown.' }), $('#main').firstChild); return; }
     if (window.Chart) { Chart.defaults.font.family = '"Segoe UI", system-ui, -apple-system, Arial, sans-serif'; Chart.defaults.font.size = 13; Chart.defaults.color = '#33464f'; Chart.defaults.plugins.legend.labels.usePointStyle = true; Chart.defaults.plugins.legend.labels.boxHeight = 8; }
     fill();
+    /* helpers shared with assets/explore.js, which holds the comparison explorer,
+       the pathways page and the signature and distribution figures */
+    window.HLHUI = {
+      D: D, CTX: CTX, $: $, $$: $$, el: el, fmt: fmt, signed: signed, range: range, chart: chart, axis: axis,
+      numbers: numbers, ws: ws, chemWs: chemWs, flowWs: flowWs, rgba: rgba, short: short, need: need,
+      plain: plain, question: question, charts: charts,
+      MEASURE: MEASURE, UNIT: UNIT, STATUS: STATUS, MONTHS: MONTHS, allTerms: allTerms
+    };
     var page = document.body.getAttribute('data-page'), run = { home: home, watersheds: watersheds, compare: compare, change: change, data: data, glossary: glossary }[page];
     if (run) run();
+    if (window.HLHX && window.HLHX.run) window.HLHX.run(page);
+    pageNav();
     tips();
   });
 })();
