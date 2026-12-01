@@ -1,6 +1,6 @@
 # Healthy Lake Huron watershed monitoring: results website
 
-A website that explains more than a decade of stream monitoring by five conservation authorities in farm watersheds draining to Lake Huron.
+A website that explains more than a decade of stream monitoring by conservation authorities in farm watersheds draining to Lake Huron.
 
 **Live site: https://bdzion.github.io/HLH_watershed_monitoring/**
 
@@ -47,7 +47,7 @@ Rules of thumb when editing:
 
 - No raw or cleaned monitoring data, no sample-level or hourly records.
 - No landowner names and no positions of field-edge, tile-drain or berm sites. Only the main stream gauges are mapped.
-- No results for the Sauble River until Grey Sauble Conservation Authority has agreed to their release.
+- No results for the Sauble River or the Bayfield River tributary. Both are present in the generated data and are filtered out of every page: the Sauble until Grey Sauble Conservation Authority has agreed to their release, the Bayfield tributary because it has no flow record and too few samples to analyse. The filter is `shownWs()` in `assets/app.js`.
 
 ## How the numbers get here
 
