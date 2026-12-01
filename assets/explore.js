@@ -467,7 +467,7 @@
       /* the expected effect of the berms, for comparison, only on the phosphorus panels */
       if (measure === 'TP' || measure === 'SRP') {
         bars.appendChild(U.el('div', { class: 'row' },
-          U.el('div', {}, U.el('strong', { text: 'Change expected from the berms built in Garvey Glenn' })),
+          U.el('div', {}, U.el('strong', { text: 'Change estimated for the berms built in Garvey Glenn' })),
           U.el('div', { class: 'range-track' }, U.el('div', {
             class: 'range-fill', style: 'background:#c98a1b;left:' + (100 * D.berms.expected_low / mx) + '%;width:' + (100 * (D.berms.expected_high - D.berms.expected_low) / mx) + '%',
             text: U.fmt(D.berms.expected_low) + '–' + U.fmt(D.berms.expected_high) + '%'
@@ -485,7 +485,7 @@
       body.appendChild(U.el('div', { class: 'axis-ticks' }, U.el('span', { text: '0%' }), U.el('span', { text: U.fmt(mx / 2) + '% change' }), U.el('span', { text: U.fmt(mx) + '%' })));
       body.appendChild(U.el('p', { class: 'takeaway' }, U.el('strong', { text: 'This basis. ' }), b[2],
         ' Each bar is the smallest sustained change in ', U.MEASURE[measure].toLowerCase(), ' that this record could reveal. A real change below the bar would not stand out from the year-to-year scatter.',
-        (measure === 'TP' || measure === 'SRP') ? U.el('span', {}, ' The gold bar is the change expected from the berms. Where it sits inside a stream’s bar, that stream cannot yet confirm or rule out an effect of that size.') : null));
+        (measure === 'TP' || measure === 'SRP') ? U.el('span', {}, ' The gold bar is the change estimated for the berms, under assumptions set out in the technical report. Where it sits inside a stream’s bar, that stream can neither confirm nor rule out an effect of that size.') : null));
       var numHost = U.el('div'); body.appendChild(numHost);
       U.numbers(numHost, ['Stream', 'Smallest detectable change (%)', 'Years used'], list.map(function (w) { return [w.name, U.fmt(w.detect[measure][basis]), U.fmt(w.detect[measure].years)]; }));
       rendered();
@@ -647,6 +647,9 @@
           U.el('td', {}, U.el('span', { class: 'small', text: p.local }), U.el('br'), claimChip(p.local_status)));
       })));
     host.appendChild(U.el('div', { class: 'table-scroll' }, t));
+    host.appendChild(U.el('p', { class: 'takeaway' }, U.el('strong', { text: 'What this table does not say. ' }),
+      'It does not rank these practices, and it gives no reduction figures. Published effectiveness values for all of them vary widely with soil, slope, season, design and how much of a field drains to them, and none has been measured at the outlet of these watersheds. The column headed ',
+      U.el('em', { text: 'passes through' }), ' describes the mechanism: settling does not remove dissolved nutrients from the water that passes, though a practice that ponds and infiltrates runoff reduces the volume leaving and so reduces the amount carried with it. Read the table as a guide to which questions to ask of a practice, not as an estimate of what it will deliver.'));
     rendered();
   }
 

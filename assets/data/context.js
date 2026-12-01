@@ -161,7 +161,7 @@ window.HLH_CONTEXT = {
       key: 'dissolved_share', label: 'Dissolved share of phosphorus', term: 'Dissolved reactive phosphorus',
       unit: '%', dp: 0, good: 'low',
       what: 'Share of the total phosphorus that is dissolved rather than attached to particles.',
-      why: 'The most management-relevant number on this page. Practices that work by letting particles settle act on the particulate fraction. The dissolved fraction passes through them, and it is the fraction algae can use immediately.'
+      why: 'The most management-relevant number on this page. Settling acts on the particulate fraction and does not remove the dissolved fraction from the water that passes through, though reducing runoff volume reduces the amount of it carried. It is the fraction algae can use immediately, and how much the practices here achieve on it has not been measured.'
     }
   ],
 
