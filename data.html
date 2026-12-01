@@ -11,13 +11,14 @@
 <body data-page="data">
 <a class="skip" href="#main">Skip to content</a>
 <div id="site-header"></div>
+<div id="page-nav"></div>
 <main id="main">
 
 <section class="page-head">
   <div class="wrap">
     <span class="eyebrow">The data</span>
     <h1>Where the numbers come from</h1>
-    <p class="lead">Five conservation authorities collected the records. Each stores data in its own way, so everything was put on one clock and one set of units, checked against the other records, and every decision was written down.</p>
+    <p class="lead">Five conservation authorities collected the records. Each stores data in its own way, so everything was put on one clock and one set of units, checked against the other records, and every decision was written down. The honest conclusion of that work is that these records support some questions well, some only with qualifications, and some not at all &mdash; and knowing which is which is itself a result.</p>
   </div>
 </section>
 
@@ -92,7 +93,8 @@
 <section class="block alt">
   <div class="wrap">
     <h2>What each record can support</h2>
-    <p class="section-intro">Not every record can answer every question. Select any cell to see the reason.</p>
+    <p class="section-intro">Not every record can answer every question. For each watershed and each kind of analysis, the records were rated against what that analysis actually needs. Select any cell to see the reason behind its rating. This matrix is the reason the rest of the site can be read with confidence: nothing is claimed on a record that was rated as unable to support it.</p>
+    <div id="support-counts" style="margin:16px 0 4px"></div>
     <p class="legend-row" style="margin:12px 0"><span><span class="chip full">Solid</span></span><span><span class="chip qual">Usable with care</span></span><span><span class="chip expl">First look only</span></span><span><span class="chip none">Not possible yet</span></span></p>
     <div class="card" style="padding:0;overflow:hidden"><div class="table-scroll"><table class="data matrix" id="matrix"></table></div></div>
     <div class="card tint" id="basis" style="margin-top:14px" aria-live="polite"><span class="muted">Select a cell in the table to see why it has that rating.</span></div>
@@ -108,7 +110,9 @@
 </main>
 <div id="site-footer"></div>
 <script src="assets/data/site_data.js"></script>
+<script src="assets/data/context.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/explore.js"></script>
 </body>
 </html>
