@@ -221,7 +221,7 @@
         var m = el('div', {});
         [['Samples above the Ontario objective for phosphorus (0.03 mg/L)', s.tp_over], ['Samples above the federal guideline for nitrate (3 mg N/L)', s.nitrate_over], ['Phosphorus leaving between November and April', s.tp_nov_apr], ['Share of the phosphorus that is dissolved (ready for algae to use)', s.dissolved_share]].forEach(function (r) { m.appendChild(el('div', { style: 'margin-bottom:16px' }, el('strong', { text: fmt(r[1]) + '%' }), el('span', { text: ' – ' + r[0] }), el('div', { class: 'meter', role: 'img', 'aria-label': r[0] + ': ' + fmt(r[1]) + ' percent' }, el('span', { style: 'width:' + r[1] + '%;background:' + w.color })))); });
         m.appendChild(el('p', { class: 'muted small', text: 'Most samples are taken during storms, so these shares describe storm water more than an ordinary day. Between storms total phosphorus is typically ' + fmt(s.tp_low, 3) + ' mg/L; in the highest flows ' + fmt(s.tp_high, 3) + ' mg/L.' }));
-        two.appendChild(fig('How the water compares with guidelines', 'Four simple shares for this stream.', m));
+        two.appendChild(fig('How the nutrients in the water compare with guidelines', 'Four simple shares for this stream.', m));
       }
       out.appendChild(two);
       /* concentration distributions and detectability, filled by assets/explore.js */
