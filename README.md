@@ -1,6 +1,6 @@
 # Healthy Lake Huron watershed monitoring: results website
 
-A plain-language website that explains more than a decade of stream monitoring by five conservation authorities in farm watersheds draining to Lake Huron.
+A website that explains more than a decade of stream monitoring by five conservation authorities in farm watersheds draining to Lake Huron.
 
 **Live site: https://bdzion.github.io/HLH_watershed_monitoring/**
 
@@ -17,7 +17,7 @@ A plain-language website that explains more than a decade of stream monitoring b
 | `change.html` | Trends so far, how long an improvement would take to detect, and how the answer changes with the reporting basis |
 | `next.html` | The plan: monitoring, analysis, watershed model, practice options, indicators, reporting needs |
 | `data.html` | Who collected what, how the records were prepared, open questions, what each record supports |
-| `glossary.html` | Searchable plain-language glossary (generated terms plus the hand-maintained additions) |
+| `glossary.html` | Searchable glossary (generated terms plus the hand-maintained additions) |
 | `references.html` | The published sources behind the watershed science used on the site, with DOIs |
 | `terms.html` | Ownership and permitted use |
 | `assets/style.css` | Styles; no build step |
