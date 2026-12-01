@@ -305,44 +305,102 @@
   /* ================================================================== *
    * 4. Side-by-side profiles  (compare.html #sidebyside)
    * ================================================================== */
+  /* The attributes compared, in groups. Each row formats one value per watershed and
+     returns null where that watershed has nothing to show; a row that is empty for
+     every selected stream is dropped rather than printed as a line of dashes. */
+  function sbsGroups() {
+    var chem = function (fn) { return function (w) { return w.has_chem ? fn(w) : null; }; };
+    return [
+      ['The record', [
+        ['Conservation authority', null, function (w) { return w.partner; }],
+        ['Stream gauge', null, function (w) { return w.station || null; }],
+        ['Flow record', null, function (w) { return w.flow_record ? w.flow_record.replace('-', '–') : null; }],
+        ['Complete years of flow', null, function (w) { return w.flow_years ? U.fmt(w.flow_years) : null; }],
+        ['Water samples at the gauge', null, function (w) { return w.samples ? U.fmt(w.samples) : null; }],
+        ['Drainage area to the gauge', 'Contributing (drainage) area', function (w) { return w.area_gauge ? U.fmt(w.area_gauge, 1) + ' km²' : 'not mapped'; }]
+      ]],
+      ['How the stream behaves', [
+        ['Flashiness', 'Flashiness index', function (w) { return U.fmt(w.stats.flashiness, 2); }],
+        ['Slow-flow share', 'Slow-flow index (baseflow index)', function (w) { return U.fmt(w.stats.slow_index, 2); }],
+        ['Time to peak', 'Time to peak', function (w) { return U.fmt(w.stats.time_to_peak) + ' h'; }],
+        ['Recession half-time', 'Recession half-time', function (w) { return U.fmt(w.stats.half_time, 1) + ' h'; }],
+        ['Flow left 24 h after the peak', 'Peak-centred hydrograph', function (w) { return U.fmt(w.stats.after24) + '%'; }],
+        ['Water leaving November to April', 'Non-growing season', function (w) { return U.fmt(w.stats.nov_apr) + '%'; }]
+      ]],
+      ['What the water carries', [
+        ['Total phosphorus, average strength', 'Flow-weighted mean concentration', chem(function (w) { return U.fmt(w.stats.tp_strength, 3) + ' mg/L'; })],
+        ['Dissolved share of phosphorus', 'Dissolved reactive phosphorus', chem(function (w) { return U.fmt(w.stats.dissolved_share) + '%'; })],
+        ['Nitrate, average strength', 'Nitrate', chem(function (w) { return U.fmt(w.stats.nitrate_strength, 1) + ' mg N/L'; })],
+        ['Sediment, average strength', 'Suspended sediment (total suspended solids)', chem(function (w) { return U.fmt(w.stats.sediment_strength) + ' mg/L'; })],
+        ['Phosphorus in the wettest tenth of the time', 'Load', chem(function (w) { return U.fmt(w.stats.tp_top10) + '%'; })],
+        ['Samples above the phosphorus objective', 'Provincial Water Quality Objective (PWQO)', chem(function (w) { return U.fmt(w.stats.tp_over) + '%'; })]
+      ]],
+      ['What the record can show', [
+        ['Smallest detectable change in phosphorus', 'Minimum detectable change',
+          function (w) { return (w.detect && w.detect.TP && w.detect.TP.strength !== null && w.detect.TP.strength !== undefined) ? U.fmt(w.detect.TP.strength) + '%' : null; }],
+        ['Years used for that estimate', null, function (w) { return (w.detect && w.detect.TP) ? U.fmt(w.detect.TP.years) : null; }]
+      ]]
+    ];
+  }
+
   function sideBySide(host) {
     function draw() {
-      /* every selected stream gets a column; the container scrolls sideways rather
-         than silently dropping one */
       var list = selected().filter(function (w) { return w.stats; });
       host.innerHTML = '';
-      var grid = U.el('div', { class: 'sbs', style: '--cols:' + list.length });
+      if (!list.length) return;
+
+      /* ---- part one: the written description of each stream ----
+         Prose lives in cards that wrap onto as many rows as they need. It is never
+         put in a table cell, which is what forced the sideways scrolling before. */
+      var cards = U.el('div', { class: 'sbs-cards' });
       list.forEach(function (w) {
-        var rows = [];
-        rows.push(['Conservation authority', w.partner]);
-        rows.push(['Gauge', w.station || '–']);
-        rows.push(['Flow record', w.flow_record.replace('-', '–') + ' (' + U.fmt(w.flow_years) + ' complete years)']);
-        rows.push(['Drainage area to the gauge', w.area_gauge ? U.fmt(w.area_gauge, 1) + ' km²' : 'not mapped']);
-        rows.push(['Flashiness', U.fmt(w.stats.flashiness, 2)]);
-        rows.push(['Slow-flow share', U.fmt(w.stats.slow_index, 2)]);
-        rows.push(['Flow left 24 h after peak', U.fmt(w.stats.after24) + '%']);
-        rows.push(['Water leaving Nov–Apr', U.fmt(w.stats.nov_apr) + '%']);
-        if (w.has_chem) {
-          rows.push(['Total phosphorus, average strength', U.fmt(w.stats.tp_strength, 3) + ' mg/L']);
-          rows.push(['Dissolved share of phosphorus', U.fmt(w.stats.dissolved_share) + '%']);
-          rows.push(['Nitrate, average strength', U.fmt(w.stats.nitrate_strength, 1) + ' mg N/L']);
-          rows.push(['Phosphorus in the wettest 10% of the time', U.fmt(w.stats.tp_top10) + '%']);
-          rows.push(['Samples at the gauge', U.fmt(w.samples)]);
-          if (w.detect && w.detect.TP) rows.push(['Smallest detectable change in phosphorus', U.fmt(w.detect.TP.strength) + '%']);
+        var card = U.el('div', { class: 'sbs-card' },
+          U.el('span', { class: 'sbs-bar', style: 'background:' + w.color }),
+          U.el('h3', {}, U.el('a', { href: 'watersheds.html#' + w.id, text: w.name })),
+          U.el('p', { class: 'sbs-meta', text: w.partner_full }),
+          U.el('p', { style: 'margin:0 0 10px' }, U.el('span', { class: 'chip neutral', text: w.strength })),
+          U.el('p', { class: 'small sbs-sum', text: w.summary }));
+        if (w.cautions && w.cautions.length) {
+          card.appendChild(U.el('details', { class: 'sbs-caution' },
+            U.el('summary', { text: 'Keep in mind (' + w.cautions.length + ')' }),
+            U.el('ul', { class: 'clean small' }, w.cautions.map(function (c) { return U.el('li', { text: c }); }))));
         }
-        grid.appendChild(U.el('div', { class: 'sbs-col card' },
-          U.el('div', { class: 'sbs-head', style: 'border-top-color:' + w.color },
-            U.el('h3', { text: w.name }),
-            U.el('span', { class: 'chip neutral', text: w.strength })),
-          U.el('p', { class: 'small', text: w.summary }),
-          U.el('table', { class: 'data sbs-table' }, U.el('tbody', {}, rows.map(function (r) {
-            return U.el('tr', {}, U.el('td', { text: r[0] }), U.el('td', { class: 'num', text: r[1] }));
-          }))),
-          U.el('h4', { class: 'sbs-sub', text: 'Keep in mind' }),
-          U.el('ul', { class: 'clean small' }, w.cautions.slice(0, 3).map(function (c) { return U.el('li', { text: c }); })),
-          U.el('p', { style: 'margin:14px 0 0' }, U.el('a', { class: 'btn plain', href: 'watersheds.html#' + w.id, text: 'Full profile →' }))));
+        cards.appendChild(card);
       });
-      host.appendChild(U.el('div', { class: 'table-scroll' }, grid));
+      host.appendChild(cards);
+
+      /* ---- part two: one table, attributes down the side, streams across ----
+         Rows align across every stream by construction, which is the whole point of
+         reading them against each other. The label column stays put while the
+         values scroll, so you never lose track of which row you are on. */
+      var t = U.el('table', { class: 'data sbs', style: 'min-width:' + (260 + list.length * 148) + 'px' });
+      t.appendChild(U.el('thead', {}, U.el('tr', {},
+        U.el('th', { class: 'rowlab', scope: 'col', text: 'Measure' }),
+        list.map(function (w) {
+          return U.el('th', { class: 'num', scope: 'col' },
+            U.el('span', { class: 'dot', style: 'background:' + w.color }), U.short(w.name));
+        }))));
+
+      var tb = U.el('tbody'), stripe = false;
+      sbsGroups().forEach(function (g) {
+        var rows = g[1].filter(function (r) { return list.some(function (w) { return r[2](w) !== null; }); });
+        if (!rows.length) return;
+        tb.appendChild(U.el('tr', { class: 'sbs-group' },
+          U.el('th', { class: 'rowlab', scope: 'colgroup', colspan: list.length + 1, text: g[0] })));
+        rows.forEach(function (r) {
+          stripe = !stripe;
+          tb.appendChild(U.el('tr', { class: stripe ? 'alt' : null },
+            U.el('th', { class: 'rowlab', scope: 'row' }, r[1] ? term(r[0], r[1]) : r[0]),
+            list.map(function (w) {
+              var v = r[2](w);
+              return U.el('td', { class: 'num' + (v === null ? ' nodata' : '') , text: v === null ? '–' : v });
+            })));
+        });
+      });
+      t.appendChild(tb);
+      host.appendChild(U.el('div', { class: 'table-scroll sbs-scroll' }, t));
+      host.appendChild(U.el('p', { class: 'muted small', style: 'margin-top:10px',
+        text: 'Every row is the same measure for each stream, so the values can be read straight across. On a narrow screen the table scrolls sideways and the measure names stay in place.' }));
       rendered();
     }
     onSelect(draw); draw();

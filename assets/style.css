@@ -291,15 +291,36 @@ table.sigmat td.nodata { color: var(--muted); font-weight: 400; font-style: ital
 .dist-axis { margin-left: 144px; }
 @media (max-width: 680px) { .dist-axis { margin-left: 0; } }
 
-/* side-by-side profiles */
-.sbs { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(286px, 1fr)); gap: 16px; align-items: start; }
-.sbs-col { padding: 0 18px 18px; }
-.sbs-head { border-top: 5px solid var(--teal); margin: 0 -18px 14px; padding: 16px 18px 10px; }
-.sbs-head h3 { margin-bottom: .3em; }
-.sbs-table { font-size: .86rem; margin-top: 4px; }
-.sbs-table td { padding: 6px 0; border-bottom: 1px solid var(--tint); }
-.sbs-table td.num { white-space: nowrap; padding-left: 8px; font-weight: 600; }
-.sbs-sub { font-family: var(--serif); color: var(--lake); font-size: .98rem; margin: 16px 0 .3em; }
+/* side-by-side: written descriptions in wrapping cards, then one aligned table.
+   Prose is never put in a table cell, which is what forced sideways scrolling and
+   let long labels collide with their values in the earlier version. */
+.sbs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(246px, 1fr)); gap: 16px; align-items: stretch; }
+.sbs-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0 18px 16px; display: flex; flex-direction: column; min-width: 0; }
+.sbs-bar { display: block; height: 5px; margin: 0 -18px 15px; border-radius: var(--radius) var(--radius) 0 0; }
+.sbs-card h3 { font-size: 1.12rem; margin-bottom: .15em; }
+.sbs-card h3 a { color: var(--lake); text-decoration: none; }
+.sbs-card h3 a:hover { color: var(--teal-dark); text-decoration: underline; }
+.sbs-meta { font-size: .82rem; color: var(--muted); margin: 0 0 9px; }
+.sbs-sum { margin-bottom: 12px; }
+.sbs-caution { margin-top: auto; border-top: 1px solid var(--line); padding-top: 10px; }
+.sbs-caution summary { cursor: pointer; color: var(--teal-dark); font-weight: 600; font-size: .88rem; }
+.sbs-caution ul { margin: 10px 0 0; }
+
+/* the comparison table: measures down the side, streams across, label column pinned */
+.sbs-scroll { margin-top: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+table.sbs { font-size: .9rem; margin: 0; }
+table.sbs th, table.sbs td { border-bottom: 1px solid var(--line); padding: 9px 14px; vertical-align: middle; }
+table.sbs thead th { background: var(--lake); color: #fff; white-space: nowrap; }
+table.sbs thead th.num { text-align: right; }
+table.sbs thead th .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 7px; vertical-align: 1px; }
+table.sbs th.rowlab { position: sticky; left: 0; z-index: 2; background: #fff; color: var(--ink); text-align: left; font-weight: 600; white-space: normal; min-width: 232px; box-shadow: 1px 0 0 var(--line); }
+table.sbs thead th.rowlab { background: var(--lake); color: #fff; z-index: 3; }
+table.sbs td.num { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+table.sbs td.nodata { color: var(--muted); font-weight: 400; }
+table.sbs tr.alt td, table.sbs tr.alt th.rowlab { background: var(--tint-2); }
+table.sbs tr.sbs-group th { background: var(--tint); color: var(--lake); font-family: var(--serif); font-size: .96rem; font-weight: 700; position: sticky; left: 0; box-shadow: none; }
+table.sbs tr:nth-child(even) td { background: inherit; }
+@media (max-width: 620px) { table.sbs th.rowlab { min-width: 170px; } table.sbs th, table.sbs td { padding: 8px 10px; } }
 
 /* pathways page */
 .pw-svg { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; margin-top: 12px; }
