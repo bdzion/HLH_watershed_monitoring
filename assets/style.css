@@ -27,9 +27,8 @@ p { margin: 0 0 1em; }
 .notice a { color: #5a4300; font-weight: 600; }
 .site-header { background: var(--lake); color: #fff; position: sticky; top: 0; z-index: 50; }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 64px; }
-.brand { color: #fff; text-decoration: none; display: flex; align-items: center; gap: 12px; font-family: var(--serif); font-weight: 700; font-size: 1.12rem; line-height: 1.15; }
+.brand { color: #fff; text-decoration: none; display: flex; align-items: center; font-family: var(--serif); font-weight: 700; font-size: 1.12rem; line-height: 1.15; }
 .brand small { display: block; font-family: var(--sans); font-weight: 400; font-size: .76rem; color: #b9d3dc; letter-spacing: .02em; }
-.brand svg { flex: none; }
 .nav { display: flex; gap: 2px; flex-wrap: wrap; }
 .nav a { color: #dcebf0; text-decoration: none; padding: 9px 12px; border-radius: 9px; font-size: .95rem; font-weight: 500; white-space: nowrap; }
 .nav a:hover { background: rgba(255, 255, 255, .12); color: #fff; }
@@ -197,7 +196,7 @@ details.acc .big { font-family: var(--serif); font-size: 1.7rem; color: var(--te
 .site-footer .legal { border-top: 1px solid rgba(255, 255, 255, .18); margin-top: 22px; padding-top: 16px; color: #a9c5cf; }
 .muted { color: var(--muted); } .small { font-size: .9rem; }
 .hide { display: none !important; }
-@media print { .site-header, .notice, .site-footer, .menu-btn, .controls, .pills, #page-nav, .wselect { display: none !important; } body { font-size: 12pt; } .figure, .card, .sbs-col, .sigcard, .pw-card { box-shadow: none; break-inside: avoid; } }
+@media print { .site-header, .notice, .site-footer, .menu-btn, .controls, .pills, .toc, .to-top, .wselect { display: none !important; } body { font-size: 12pt; } .figure, .card, .sbs-col, .sigcard, .pw-card { box-shadow: none; break-inside: avoid; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } a.card { transition: none; } }
 
 /* ==================================================================== *
@@ -219,18 +218,23 @@ h1 .tech, h2 .tech, h3 .tech, h4 .tech { font-family: var(--sans); }
 a.reflink { font-size: .78rem; font-weight: 700; text-decoration: none; background: var(--tint); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
 a.reflink:hover { border-color: var(--teal); }
 
-/* "on this page" section nav */
-#page-nav { position: sticky; top: 64px; z-index: 40; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 2px 8px rgba(15, 61, 76, .05); }
-#page-nav .wrap { display: flex; align-items: center; gap: 14px; overflow-x: auto; padding: 0 22px; }
-#page-nav .pn-label { flex: none; font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--muted); }
-#page-nav ul { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; }
-#page-nav li { flex: none; }
-#page-nav a { display: block; padding: 11px 11px; font-size: .9rem; font-weight: 600; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
-#page-nav a:hover { color: var(--lake); }
-#page-nav a[aria-current="true"] { color: var(--lake); border-bottom-color: var(--gold); }
-@media (max-width: 980px) { #page-nav { top: 0; position: static; } }
-/* on pages with the section nav, two sticky bars sit above an anchor target */
-@media (min-width: 981px) { #page-nav ~ main [id] { scroll-margin-top: 150px; } }
+/* contents list for long pages: sits with the content, never sticks, never
+   scrolls sideways. Replaces an earlier sticky bar that competed with the header. */
+.toc { background: var(--tint-2); border-bottom: 1px solid var(--line); padding: 20px 0 22px; }
+.toc-h { font-size: .74rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 700; color: var(--muted); margin: 0 0 11px; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.toc li { margin: 0; }
+.toc a { display: inline-flex; align-items: baseline; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px 7px 12px; font-size: .93rem; font-weight: 600; color: var(--lake); text-decoration: none; }
+.toc a:hover { border-color: var(--teal); background: var(--tint); }
+.toc a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.toc-n { color: var(--teal); font-weight: 700; font-size: .78rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 620px) { .toc a { font-size: .89rem; padding: 6px 13px 6px 10px; } }
+
+/* back to top, for the same long pages */
+.to-top { position: fixed; right: 20px; bottom: 20px; z-index: 45; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--lake); font: inherit; font-size: 1.15rem; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: var(--shadow); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .18s ease, transform .18s ease, visibility .18s; }
+.to-top.show { opacity: 1; visibility: visible; transform: none; }
+.to-top:hover { border-color: var(--teal); background: var(--tint); }
+@media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
 
 /* watershed selector shared by the comparison panels */
 .wselect { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }

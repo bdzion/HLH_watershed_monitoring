@@ -57,16 +57,15 @@
     var page = document.body.getAttribute('data-page');
     var nav = el('nav', { class: 'nav', id: 'nav', 'aria-label': 'Main' }, PAGES.map(function (p) { return el('a', { href: p[0], 'aria-current': p[2] === page ? 'page' : null, text: p[1] }); }));
     var btn = el('button', { class: 'menu-btn', 'aria-expanded': 'false', 'aria-controls': 'nav', text: 'Menu', on: { click: function () { var o = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); } } });
-    var logo = '<svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="18" fill="#1c7293"/><path d="M6 23c4-4 7 3 11-1s7 3 11-1 4 1 4 1v6a18 18 0 0 1-26 0z" fill="#eaf3f6"/><path d="M19 6c3 4 5 7 5 9.5a5 5 0 0 1-10 0C14 13 16 10 19 6z" fill="#f2b134"/></svg>';
     var hd = $('#site-header');
     hd.appendChild(el('div', { class: 'notice' }, el('div', { class: 'wrap', html: '<strong>Preliminary results.</strong> Not peer reviewed and subject to change. All rights reserved; viewing only. <a href="terms.html">Terms of use</a>' })));
-    hd.appendChild(el('header', { class: 'site-header' }, el('div', { class: 'wrap' }, el('a', { class: 'brand', href: 'index.html', html: logo + '<span>Healthy Lake Huron<small>Watershed monitoring results</small></span>' }), btn, nav)));
+    hd.appendChild(el('header', { class: 'site-header' }, el('div', { class: 'wrap' }, el('a', { class: 'brand', href: 'index.html', html: '<span>Healthy Lake Huron<small>Watershed monitoring results</small></span>' }), btn, nav)));
     var ft = $('#site-footer');
     ft.appendChild(el('footer', { class: 'site-footer' }, el('div', { class: 'wrap' },
       el('div', { class: 'cols' },
-        el('div', {}, el('h4', { text: 'About this site' }), el('p', { text: 'A plain-language guide to more than a decade of stream monitoring by five conservation authorities in watersheds draining to Lake Huron. Results are summaries; no raw data are provided here.' }), el('p', { class: 'small', text: 'Last updated ' + (D ? D.meta.built : '') + '.' })),
+        el('div', {}, el('h4', { text: 'About this site' }), el('p', { text: 'A guide to more than a decade of stream monitoring by five conservation authorities in watersheds draining to Lake Huron. Results are summaries; no raw data are provided here.' }), el('p', { class: 'small', text: 'Last updated ' + (D ? D.meta.built : '') + '.' })),
         el('div', {}, el('h4', { text: 'Explore' }), el('ul', {}, PAGES.map(function (p) { return el('li', {}, el('a', { href: p[0], text: p[1] })); }))),
-        el('div', {}, el('h4', { text: 'Use of this site' }), el('ul', {}, el('li', {}, el('a', { href: 'terms.html', text: 'Terms of use and ownership' })), el('li', {}, el('a', { href: 'glossary.html', text: 'Plain-language glossary' })), el('li', {}, el('a', { href: 'references.html', text: 'References and further reading' })), el('li', {}, el('a', { href: 'data.html', text: 'How the data were prepared' }))))),
+        el('div', {}, el('h4', { text: 'Use of this site' }), el('ul', {}, el('li', {}, el('a', { href: 'terms.html', text: 'Terms of use and ownership' })), el('li', {}, el('a', { href: 'glossary.html', text: 'Glossary of terms' })), el('li', {}, el('a', { href: 'references.html', text: 'References and further reading' })), el('li', {}, el('a', { href: 'data.html', text: 'How the data were prepared' }))))),
       el('div', { class: 'legal', html: '&copy; 2026 Healthy Lake Huron watershed monitoring project. All rights reserved. The monitoring data belong to the conservation authorities that collected them. Nothing on this site may be copied, redistributed or reused without written permission. Map tiles &copy; OpenStreetMap contributors.' }))));
   }
   function tips() {
@@ -117,7 +116,7 @@
       waterExplains: fmt(D.facts.garvey_load_explained_by_water) + '%', stormExplains: fmt(D.facts.storm_size_explains_tp) + '%', wsExplainsNitrate: fmt(D.facts.watershed_explains_nitrate) + '%', stormsInModel: fmt(D.facts.storms_in_model), coldRunoff: fmt(D.facts.garvey_cold_runoff) + '%', warmRunoff: fmt(D.facts.garvey_warm_runoff) + '%',
       bermCount: fmt(D.berms.count), waterways: fmt(D.berms.waterways), treated: fmt(D.berms.treated_share) + '%', treatedAll: fmt(D.berms.treated_share_all) + '%', bermPairs: fmt(D.berms.pairs), bermInside: signed(D.berms.inside_change, 0) + '%', practicesFirst: fmt(D.facts.practices_first), practicesLast: fmt(D.facts.practices_last), gullyDpLate: fmt(D.facts.gully_dp_late) + '%',
       dissolvedShare: range(c.map(function (w) { return w.stats.dissolved_share; }), 0, '%'), tricksTp: fmt(tr.stats.tp_strength, 2), built: D.meta.built,
-      recordSpan: recFirst + '–' + recLast,
+      recordSpan: recFirst + '–' + recLast, recordFirst: String(recFirst), recordLast: String(recLast),
       recordYears: fmt(Math.min.apply(null, recYears)) + ' to ' + fmt(Math.max.apply(null, recYears)),
       reportedWs: fmt(rec.length), reportedGaugeYears: fmt(recSum), allGaugeYears: fmt(T.gauge_years),
       heldGaugeYears: fmt(T.gauge_years - recSum),
@@ -389,27 +388,48 @@
     q.addEventListener('input', draw); draw();
   }
 
-  /* ---------- "on this page" section nav, built from the page's own h2 headings ---------- */
+  /* ---------- contents list for long pages ----------
+     A plain list of the page's own sections, placed once with the page content.
+     It deliberately does not stick to the viewport and never scrolls sideways:
+     the earlier sticky bar competed with the site header and cut into the reading
+     area on every page. Getting back up a long page is handled by the button below. */
   function pageNav() {
     var host = $('#page-nav'); if (!host) return;
-    var heads = $$('#main section.block h2').filter(function (h) { return h.offsetParent !== null || true; });
     var items = [];
-    heads.forEach(function (h) {
+    $$('#main section.block h2').forEach(function (h) {
       var sec = h.closest('section'); if (!sec) return;
       if (!sec.id) sec.id = 'sec-' + h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
       items.push([sec.id, h.textContent]);
     });
     if (items.length < 3) { host.remove(); return; }
-    host.appendChild(el('div', { class: 'wrap' },
-      el('span', { class: 'pn-label', text: 'On this page' }),
-      el('ul', {}, items.map(function (it) { return el('li', {}, el('a', { href: '#' + it[0], text: it[1] })); }))));
-    /* highlight the section currently in view */
-    if (!window.IntersectionObserver) return;
-    var links = {}; $$('a', host).forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
-    var obs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { var a = links[e.target.id]; if (a && e.isIntersecting) { $$('a', host).forEach(function (x) { x.removeAttribute('aria-current'); }); a.setAttribute('aria-current', 'true'); } });
-    }, { rootMargin: '-120px 0px -65% 0px' });
-    items.forEach(function (it) { var n = document.getElementById(it[0]); if (n) obs.observe(n); });
+    var nav = el('nav', { class: 'toc', 'aria-labelledby': 'toc-h' },
+      el('div', { class: 'wrap' },
+        el('p', { class: 'toc-h', id: 'toc-h', text: 'On this page' }),
+        el('ol', {}, items.map(function (it, i) {
+          return el('li', {}, el('a', { href: '#' + it[0] },
+            el('span', { class: 'toc-n', 'aria-hidden': 'true', text: String(i + 1) }), it[1]));
+        }))));
+    /* sits with the content, under the page heading, rather than over it */
+    var head = $('#main .page-head'), main = $('#main');
+    if (head && head.parentNode) head.parentNode.insertBefore(nav, head.nextSibling);
+    else main.insertBefore(nav, main.firstChild);
+    host.remove();
+  }
+
+  /* ---------- back to top ---------- */
+  function backToTop() {
+    if ($$('#main section.block').length < 3) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var btn = el('button', { class: 'to-top', type: 'button', 'aria-label': 'Back to top', title: 'Back to top', html: '&uarr;' });
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      var h = $('#main h1') || $('#main'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    });
+    document.body.appendChild(btn);
+    var pending = false;
+    function update() { btn.classList.toggle('show', (window.pageYOffset || document.documentElement.scrollTop) > 700); pending = false; }
+    window.addEventListener('scroll', function () { if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(update); } }, { passive: true });
+    update();
   }
 
   /* ---------- start ---------- */
@@ -430,6 +450,7 @@
     if (run) run();
     if (window.HLHX && window.HLHX.run) window.HLHX.run(page);
     pageNav();
+    backToTop();
     tips();
   });
 })();
