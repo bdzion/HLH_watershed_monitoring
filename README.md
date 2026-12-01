@@ -2,6 +2,8 @@
 
 A plain-language website that explains more than a decade of stream monitoring by five conservation authorities in farm watersheds draining to Lake Huron.
 
+**Live site: https://bdzion.github.io/HLH_watershed_monitoring/**
+
 **All rights reserved.** This repository is not open source. Viewing the website is permitted; copying, redistribution and reuse are not. See [LICENSE](LICENSE) and the site's [terms of use](terms.html). Results are preliminary and have not been peer reviewed.
 
 ## What is here
@@ -65,7 +67,7 @@ avoid hard-coded numbers, and anything illustrative is read from `site_data.js` 
 ## Viewing the site
 
 - **Locally:** open `index.html` in a browser. Charts (Chart.js) and the map (Leaflet, OpenStreetMap tiles) load from public hosts, so an internet connection is needed for those parts.
-- **Published:** the site is plain static files and can be served by GitHub Pages from the `main` branch root, or by any web server.
+- **Published:** <https://bdzion.github.io/HLH_watershed_monitoring/>, served by GitHub Pages from the `main` branch root. The site is plain static files, so any web server will do. Note that the address is case-sensitive: the repository was renamed, and the lower-case form redirects on GitHub but not on Pages.
 
 ## Visibility: please read before changing repository settings
 
