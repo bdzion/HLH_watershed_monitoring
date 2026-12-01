@@ -32,9 +32,13 @@
   function fmt(v, d) { if (v === null || v === undefined || isNaN(v)) return '–'; var n = Number(v) + 0; return n.toLocaleString('en-CA', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function signed(v, d) { var n = Number(v) + 0; return (n > 0 ? '+' : '') + fmt(n, d); }
   function range(a, d, unit) { var lo = Math.min.apply(null, a), hi = Math.max.apply(null, a); return fmt(lo, d) + ' to ' + fmt(hi, d) + (unit || ''); }
-  function ws(id) { return D.watersheds.filter(function (w) { return w.id === id; })[0]; }
-  function chemWs() { return D.watersheds.filter(function (w) { return w.has_chem; }); }
-  function flowWs() { return D.watersheds.filter(function (w) { return w.stats; }); }
+  function ws(id) { return shownWs().filter(function (w) { return w.id === id; })[0]; }
+  /* The watersheds this site presents. The generated data also carries the Sauble River,
+     whose results have not been released, and the Bayfield River tributary, which has no
+     flow record and too few samples to analyse. Neither is shown anywhere on the site. */
+  function shownWs() { return D.watersheds.filter(function (w) { return !w.restricted && !w.minor; }); }
+  function chemWs() { return shownWs().filter(function (w) { return w.has_chem; }); }
+  function flowWs() { return shownWs().filter(function (w) { return w.stats; }); }
   function rgba(hex, a) { var h = hex.replace('#', ''); return 'rgba(' + parseInt(h.substr(0, 2), 16) + ',' + parseInt(h.substr(2, 2), 16) + ',' + parseInt(h.substr(4, 2), 16) + ',' + a + ')'; }
   function short(name) { return name.replace(' Creek', '').replace(' River', '').replace(' Glenn', ''); }
   var charts = {};
@@ -59,11 +63,14 @@
     var btn = el('button', { class: 'menu-btn', 'aria-expanded': 'false', 'aria-controls': 'nav', text: 'Menu', on: { click: function () { var o = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); } } });
     var hd = $('#site-header');
     hd.appendChild(el('div', { class: 'notice' }, el('div', { class: 'wrap', html: '<strong>Preliminary results.</strong> Not peer reviewed and subject to change. All rights reserved; viewing only. <a href="terms.html">Terms of use</a>' })));
-    hd.appendChild(el('header', { class: 'site-header' }, el('div', { class: 'wrap' }, el('a', { class: 'brand', href: 'index.html', html: '<span>Healthy Lake Huron<small>Watershed monitoring results</small></span>' }), btn, nav)));
+    /* The logo is decorative: the wordmark beside it already names the site, so it is
+       hidden from screen readers rather than announced twice. */
+    var mark = '<img class="brand-mark" src="assets/logo.png" alt="" aria-hidden="true" width="485" height="327" decoding="async">';
+    hd.appendChild(el('header', { class: 'site-header' }, el('div', { class: 'wrap' }, el('a', { class: 'brand', href: 'index.html', html: mark + '<span>Healthy Lake Huron<small>Watershed monitoring results</small></span>' }), btn, nav)));
     var ft = $('#site-footer');
     ft.appendChild(el('footer', { class: 'site-footer' }, el('div', { class: 'wrap' },
       el('div', { class: 'cols' },
-        el('div', {}, el('h4', { text: 'About this site' }), el('p', { text: 'A guide to more than a decade of stream monitoring by five conservation authorities in watersheds draining to Lake Huron. Results are summaries; no raw data are provided here.' }), el('p', { class: 'small', text: 'Last updated ' + (D ? D.meta.built : '') + '.' })),
+        el('div', {}, el('h4', { text: 'About this site' }), el('p', { text: 'A guide to more than a decade of stream monitoring by conservation authorities in watersheds draining to Lake Huron. Results are summaries; no raw data are provided here.' }), el('p', { class: 'small', text: 'Last updated ' + (D ? D.meta.built : '') + '.' })),
         el('div', {}, el('h4', { text: 'Explore' }), el('ul', {}, PAGES.map(function (p) { return el('li', {}, el('a', { href: p[0], text: p[1] })); }))),
         el('div', {}, el('h4', { text: 'Use of this site' }), el('ul', {}, el('li', {}, el('a', { href: 'terms.html', text: 'Terms of use and ownership' })), el('li', {}, el('a', { href: 'glossary.html', text: 'Glossary of terms' })), el('li', {}, el('a', { href: 'references.html', text: 'References and further reading' })), el('li', {}, el('a', { href: 'data.html', text: 'How the data were prepared' }))))),
       el('div', { class: 'legal', html: '&copy; 2026 Healthy Lake Huron watershed monitoring project. All rights reserved. The monitoring data belong to the conservation authorities that collected them. Nothing on this site may be copied, redistributed or reused without written permission. Map tiles &copy; OpenStreetMap contributors.' }))));
@@ -88,15 +95,10 @@
   function fill() {
     if (!D) return; var c = chemWs(), f = flowWs(), T = D.totals, g = ws('garvey'), tr = ws('tricks');
     var solid = c.filter(function (w) { return !w.indicative; });
-    /* The length of the flow record, described as a span and a per-gauge range rather
-       than as a sum. The summed "gauge-years" figure is the total across all six gauges,
-       which includes the Sauble River, whose results are not released, so it overstates
-       what this site actually reports. */
+    /* How many watersheds the site actually reports. The monitoring period itself is
+       written into the pages, because the programme period and the longest individual
+       gauge record are not the same thing. */
     var rec = f.filter(function (w) { return w.flow_years && w.flow_record; });
-    var recYears = rec.map(function (w) { return w.flow_years; });
-    var recFirst = Math.min.apply(null, rec.map(function (w) { return parseInt(w.flow_record.split('-')[0], 10); }));
-    var recLast = Math.max.apply(null, rec.map(function (w) { return parseInt(w.flow_record.split('-')[1], 10); }));
-    var recSum = recYears.reduce(function (a, b) { return a + b; }, 0);
     /* Which constituents show no detectable trend at any outlet, and which show one.
        Computed here so the wording on the site cannot drift away from the figures. */
     function clearTrends(k) {
@@ -116,10 +118,7 @@
       waterExplains: fmt(D.facts.garvey_load_explained_by_water) + '%', stormExplains: fmt(D.facts.storm_size_explains_tp) + '%', wsExplainsNitrate: fmt(D.facts.watershed_explains_nitrate) + '%', stormsInModel: fmt(D.facts.storms_in_model), coldRunoff: fmt(D.facts.garvey_cold_runoff) + '%', warmRunoff: fmt(D.facts.garvey_warm_runoff) + '%',
       bermCount: fmt(D.berms.count), waterways: fmt(D.berms.waterways), treated: fmt(D.berms.treated_share) + '%', treatedAll: fmt(D.berms.treated_share_all) + '%', bermPairs: fmt(D.berms.pairs), bermInside: signed(D.berms.inside_change, 0) + '%', practicesFirst: fmt(D.facts.practices_first), practicesLast: fmt(D.facts.practices_last), gullyDpLate: fmt(D.facts.gully_dp_late) + '%',
       dissolvedShare: range(c.map(function (w) { return w.stats.dissolved_share; }), 0, '%'), tricksTp: fmt(tr.stats.tp_strength, 2), built: D.meta.built,
-      recordSpan: recFirst + '–' + recLast, recordFirst: String(recFirst), recordLast: String(recLast),
-      recordYears: fmt(Math.min.apply(null, recYears)) + ' to ' + fmt(Math.max.apply(null, recYears)),
-      reportedWs: fmt(rec.length), reportedGaugeYears: fmt(recSum), allGaugeYears: fmt(T.gauge_years),
-      heldGaugeYears: fmt(T.gauge_years - recSum),
+      reportedWs: fmt(rec.length),
       srpClear: trendPhrase('SRP'), nitClear: trendPhrase('NIT'),
       tpClear: trendPhrase('TP'), tssClear: trendPhrase('TSS')
     };
@@ -134,25 +133,24 @@
       info.appendChild(el('span', { class: 'eyebrow', text: w.partner_full }));
       info.appendChild(el('h3', { text: w.name }));
       info.appendChild(el('p', { text: w.summary }));
-      if (w.stats && !w.restricted) {
+      if (w.stats) {
         var rows = [['Land draining to the gauge', w.area_gauge ? fmt(w.area_gauge, 1) + ' km²' : 'not yet mapped'], ['Flow one day after a storm peak', fmt(w.stats.after24) + '% of the peak']];
         if (w.has_chem) rows.push(['Phosphorus strength', fmt(w.stats.tp_strength, 2) + ' mg/L (' + fmt(w.stats.tp_strength / D.objectives.tp, 0) + ' times the objective)'], ['Nitrate strength', fmt(w.stats.nitrate_strength, 1) + ' mg N/L']);
         info.appendChild(el('table', { class: 'data' }, el('tbody', {}, rows.map(function (r) { return el('tr', {}, el('td', { text: r[0] }), el('td', { class: 'num', text: r[1] })); }))));
       }
-      if (w.restricted) info.appendChild(el('p', { class: 'callout', text: 'Results for this river are not shown until Grey Sauble Conservation Authority has agreed to their release.' }));
-      if (!w.minor) info.appendChild(el('p', { style: 'margin-top:14px' }, el('a', { class: 'btn plain', href: 'watersheds.html#' + w.id, text: 'Open the ' + short(w.name) + ' page →' })));
+      info.appendChild(el('p', { style: 'margin-top:14px' }, el('a', { class: 'btn plain', href: 'watersheds.html#' + w.id, text: 'Open the ' + short(w.name) + ' page →' })));
     }
     function pick(id, fly) {
       sel = id; var w = ws(id); card(w);
       $$('button', list).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-id') === id ? 'true' : 'false'); });
       if (map && fly) { if (layers[id] && layers[id].poly) map.fitBounds(layers[id].poly.getBounds(), { maxZoom: 12, padding: [30, 30] }); else if (w.gauge) map.setView(w.gauge, 10); }
     }
-    D.watersheds.forEach(function (w) { list.appendChild(el('li', {}, el('button', { 'data-id': w.id, 'aria-pressed': 'false', on: { click: function () { pick(w.id, true); } } }, el('span', { class: 'dot', style: 'background:' + w.color }), w.name, el('small', { text: w.partner })))); });
+    shownWs().forEach(function (w) { list.appendChild(el('li', {}, el('button', { 'data-id': w.id, 'aria-pressed': 'false', on: { click: function () { pick(w.id, true); } } }, el('span', { class: 'dot', style: 'background:' + w.color }), w.name, el('small', { text: w.partner })))); });
     if (window.L) {
       map = L.map('map', { scrollWheelZoom: false });
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 15, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
       var group = [];
-      D.watersheds.forEach(function (w) {
+      shownWs().forEach(function (w) {
         layers[w.id] = {};
         if (w.outline && w.outline.length) { var p = L.polygon(w.outline, { color: w.color, weight: 2, fillColor: w.color, fillOpacity: w.outline_is_catchment ? 0.35 : 0.08, dashArray: w.outline_is_catchment ? null : '6 6' }).addTo(map); p.on('click', function () { pick(w.id, false); }); p.bindTooltip(w.name + (w.outline_is_catchment ? '' : ' (reporting area, not the area draining to the gauge)')); layers[w.id].poly = p; group.push(p); }
         if (w.gauge) { var m = L.circleMarker(w.gauge, { radius: 8, color: '#fff', weight: 2, fillColor: w.color, fillOpacity: 1 }).addTo(map); m.on('click', function () { pick(w.id, false); }); m.bindTooltip(w.name + ' – stream gauge'); group.push(m); }
@@ -187,8 +185,7 @@
     function fig(title, how, body) { return el('figure', { class: 'figure' }, el('h3', { text: title }), el('p', { class: 'how', text: how }), body); }
     function render(w) {
       out.innerHTML = '';
-      out.appendChild(el('div', { style: 'margin-bottom:22px' }, el('span', { class: 'eyebrow', text: w.partner_full + (w.station ? ' · gauge ' + w.station : '') }), el('h2', { text: w.name, style: 'color:' + (w.id === 'sauble' || w.id === 'shashawandah' ? 'var(--lake)' : w.color) }), el('p', {}, el('span', { class: 'chip neutral', text: w.strength })), el('p', { class: 'section-intro', text: w.summary })));
-      if (w.restricted || w.minor) { out.appendChild(el('div', { class: 'callout', text: w.restricted ? 'Results for this river are not shown on this site until Grey Sauble Conservation Authority has agreed to their release. The gauge is a Water Survey of Canada station at Sauble Falls draining about ' + fmt(w.area_gauge) + ' km².' : 'This station has too few samples and no flow record, so it is not analysed further.' })); return; }
+      out.appendChild(el('div', { style: 'margin-bottom:22px' }, el('span', { class: 'eyebrow', text: w.partner_full + (w.station ? ' · gauge ' + w.station : '') }), el('h2', { text: w.name, style: 'color:' + (w.id === 'shashawandah' ? 'var(--lake)' : w.color) }), el('p', {}, el('span', { class: 'chip neutral', text: w.strength })), el('p', { class: 'section-intro', text: w.summary })));
       var s = w.stats, tiles = el('div', { class: 'grid c4', style: 'margin-bottom:24px' });
       tiles.appendChild(stat(w.area_gauge ? fmt(w.area_gauge, 1) + ' km²' : 'Not mapped', 'Land draining to the gauge', w.area_gauge ? 'The area whose water passes the gauge.' : 'Needed before amounts per hectare can be given.'));
       tiles.appendChild(stat(w.flow_record.replace('-', '–'), 'Flow measured', fmt(w.flow_years) + ' complete years, recorded every few minutes.'));
@@ -259,7 +256,7 @@
       document.dispatchEvent(new CustomEvent('hlh:watershed', { detail: w }));
     }
     function show(id, push) { var w = ws(id) || ws('garvey'); $$('button', pills).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-id') === w.id ? 'true' : 'false'); }); render(w); if (push) history.replaceState(null, '', '#' + w.id); }
-    D.watersheds.forEach(function (w) { pills.appendChild(el('li', {}, el('button', { class: 'pill', 'data-id': w.id, 'aria-pressed': 'false', on: { click: function () { show(w.id, true); } } }, el('span', { class: 'dot', style: 'background:' + w.color }), w.name))); });
+    shownWs().forEach(function (w) { pills.appendChild(el('li', {}, el('button', { class: 'pill', 'data-id': w.id, 'aria-pressed': 'false', on: { click: function () { show(w.id, true); } } }, el('span', { class: 'dot', style: 'background:' + w.color }), w.name))); });
     window.addEventListener('hashchange', function () { show(location.hash.slice(1), false); });
     show(location.hash.slice(1) || 'garvey', false);
   }
@@ -365,7 +362,7 @@
     eb.appendChild(el('div', { class: 'axis-ticks' }, el('span', { text: '0%' }), el('span', { text: '25% lower phosphorus' }), el('span', { text: '50%' })));
     /* sampling design */
     var names = { 'monthly': 'One bottle a month', 'biweekly': 'Every two weeks', 'weekly': 'Every week', 'monthly + 6 events': 'Monthly plus six storms' }, order = ['monthly', 'biweekly', 'weekly', 'monthly + 6 events'], wsn = []; D.design.forEach(function (r) { if (wsn.indexOf(r.watershed) < 0) wsn.push(r.watershed); });
-    var col = {}; D.watersheds.forEach(function (w) { col[w.name] = w.color; });
+    var col = {}; shownWs().forEach(function (w) { col[w.name] = w.color; });
     chart('c-design', { type: 'bar', data: { labels: order.map(function (o) { var r = D.design.filter(function (x) { return x.design === o; })[0]; return [names[o], '(about ' + r.samples_per_year + ' bottles a year)']; }), datasets: wsn.map(function (n) { return { label: n, data: order.map(function (o) { var r = D.design.filter(function (x) { return x.design === o && x.watershed === n; })[0]; return r ? r.within25 : null; }), backgroundColor: col[n], borderRadius: 4 }; }) }, options: { scales: { x: axis('', { grid: { display: false } }), y: axis('Years in which the estimate lands within a quarter of the truth (%)', { min: 0, max: 100 }) }, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': right to within a quarter in ' + fmt(c.parsed.y) + '% of years'; } } } } } });
   }
 
@@ -373,9 +370,20 @@
   function data() {
     var Y = D.samples_by_year, PC = { ABCA: '#d55e00', MVCA: '#0072b2', SVCA: '#cc79a7', SCRCA: '#e69f00' };
     chart('c-partners', { type: 'bar', data: { labels: Y.years, datasets: Object.keys(PC).map(function (p) { return { label: D.partners.filter(function (x) { return x.id === p; })[0].name, data: Y[p], backgroundColor: PC[p] }; }) }, options: { interaction: { mode: 'index', intersect: false }, scales: { x: axis('Year', { stacked: true, grid: { display: false } }), y: axis('Water samples taken', { stacked: true, beginAtZero: true }) }, plugins: { legend: { position: 'bottom' } } } });
-    var tb = $('#partner-table'); D.partners.forEach(function (p) { tb.appendChild(el('tr', {}, el('td', {}, el('strong', { text: p.name }), el('br'), el('span', { class: 'muted small', text: p.watersheds })), el('td', { class: 'num', text: fmt(p.gauges) }), el('td', { class: 'num', text: p.samples ? fmt(p.samples) : 'being assembled' }))); });
+    var tb = $('#partner-table');
+    D.partners.forEach(function (p) {
+      /* name the watersheds from the shown list, so the table cannot mention one the
+         site does not present; an authority with none of them is left out entirely */
+      var mine = shownWs().filter(function (w) { return w.partner === p.id; });
+      if (!mine.length) return;
+      tb.appendChild(el('tr', {},
+        el('td', {}, el('strong', { text: p.name }), el('br'),
+          el('span', { class: 'muted small', text: mine.map(function (w) { return w.name; }).join(', ') })),
+        el('td', { class: 'num', text: fmt(mine.filter(function (w) { return w.station; }).length) }),
+        el('td', { class: 'num', text: fmt(p.samples) })));
+    });
     /* support matrix */
-    var W = D.watersheds.filter(function (w) { return w.support; }), an = W[0].support.map(function (s) { return s.analysis; }), mt = $('#matrix'), basis = $('#basis');
+    var W = shownWs().filter(function (w) { return w.support; }), an = W[0].support.map(function (s) { return s.analysis; }), mt = $('#matrix'), basis = $('#basis');
     mt.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'What we would like to work out' }), W.map(function (w) { return el('th', { text: short(w.name) }); }))));
     var body = el('tbody'); an.forEach(function (a, i) { var qa = question(a); body.appendChild(el('tr', {}, el('th', { class: 'an', scope: 'row', text: qa }), W.map(function (w) { var s = w.support[i], st = STATUS[s.status]; return el('td', {}, el('button', { 'aria-label': qa + ', ' + w.name + ': ' + st[1], on: { click: function () { basis.innerHTML = ''; basis.appendChild(el('strong', { text: w.name + ' – ' + qa.charAt(0).toLowerCase() + qa.slice(1) + ': ' })); basis.appendChild(el('span', { class: 'chip ' + st[0], text: st[1] })); basis.appendChild(el('p', { style: 'margin:8px 0 0', text: plain(s.basis) + '.' })); } } }, el('span', { class: 'chip ' + st[0], text: st[1] }))); }))); });
     mt.appendChild(body);

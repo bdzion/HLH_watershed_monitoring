@@ -27,7 +27,11 @@ p { margin: 0 0 1em; }
 .notice a { color: #5a4300; font-weight: 600; }
 .site-header { background: var(--lake); color: #fff; position: sticky; top: 0; z-index: 50; }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 64px; }
-.brand { color: #fff; text-decoration: none; display: flex; align-items: center; font-family: var(--serif); font-weight: 700; font-size: 1.12rem; line-height: 1.15; }
+.brand { color: #fff; text-decoration: none; display: flex; align-items: center; gap: 12px; font-family: var(--serif); font-weight: 700; font-size: 1.12rem; line-height: 1.15; }
+/* the logo artwork carries its own light background, so it is given a rounded tile
+   of its own rather than being placed straight onto the dark header */
+.brand-mark { flex: none; display: block; height: 40px; width: auto; border-radius: 8px; background: #fff; }
+@media (max-width: 620px) { .brand-mark { height: 34px; } }
 .brand small { display: block; font-family: var(--sans); font-weight: 400; font-size: .76rem; color: #b9d3dc; letter-spacing: .02em; }
 .nav { display: flex; gap: 2px; flex-wrap: wrap; }
 .nav a { color: #dcebf0; text-decoration: none; padding: 9px 12px; border-radius: 9px; font-size: .95rem; font-weight: 500; white-space: nowrap; }

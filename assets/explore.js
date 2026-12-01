@@ -102,7 +102,7 @@
       on: { click: function () { SEL.ids = pool.map(function (w) { return w.id; }); U.$$('button[data-id]', box).forEach(function (b) { b.setAttribute('aria-pressed', 'true'); }); fireSelect(); } }
     }));
     host.appendChild(bar);
-    host.appendChild(U.el('p', { class: 'muted small', style: 'margin:8px 0 0', text: 'Switch a stream off to take it out of every figure on this page. The Sauble River and the Bayfield tributary are not included: the Sauble’s results are not yet released, and the Bayfield station has no flow record.' }));
+    host.appendChild(U.el('p', { class: 'muted small', style: 'margin:8px 0 0', text: 'Switch a stream off to take it out of every figure on this page.' }));
   }
 
   /* ================================================================== *
