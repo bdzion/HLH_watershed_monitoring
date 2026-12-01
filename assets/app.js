@@ -89,6 +89,26 @@
   function fill() {
     if (!D) return; var c = chemWs(), f = flowWs(), T = D.totals, g = ws('garvey'), tr = ws('tricks');
     var solid = c.filter(function (w) { return !w.indicative; });
+    /* The length of the flow record, described as a span and a per-gauge range rather
+       than as a sum. The summed "gauge-years" figure is the total across all six gauges,
+       which includes the Sauble River, whose results are not released, so it overstates
+       what this site actually reports. */
+    var rec = f.filter(function (w) { return w.flow_years && w.flow_record; });
+    var recYears = rec.map(function (w) { return w.flow_years; });
+    var recFirst = Math.min.apply(null, rec.map(function (w) { return parseInt(w.flow_record.split('-')[0], 10); }));
+    var recLast = Math.max.apply(null, rec.map(function (w) { return parseInt(w.flow_record.split('-')[1], 10); }));
+    var recSum = recYears.reduce(function (a, b) { return a + b; }, 0);
+    /* Which constituents show no detectable trend at any outlet, and which show one.
+       Computed here so the wording on the site cannot drift away from the figures. */
+    function clearTrends(k) {
+      return c.filter(function (w) { var t = w.trends && w.trends[k]; return t && (t.lo > 0 || t.hi < 0); })
+        .map(function (w) { return { name: w.name, est: w.trends[k].est }; });
+    }
+    function trendPhrase(k) {
+      var hits = clearTrends(k);
+      if (!hits.length) return 'no stream shows a clear change';
+      return hits.map(function (h) { return h.name + ' (' + signed(h.est, 1) + '% a year)'; }).join('; ');
+    }
     var v = {
       gaugeYears: fmt(T.gauge_years), samples: fmt(T.samples), results: fmt(T.results), stations: fmt(T.stations), stormShare: fmt(T.storm_share) + '%', gauges: fmt(T.gauges), decisions: fmt(T.decisions), checks: fmt(T.checks), files: fmt(T.files),
       tpTop10: range(c.map(function (w) { return w.stats.tp_top10; }), 0, '%'), nitrateTop10: range(c.map(function (w) { return w.stats.nitrate_top10; }), 0, '%'), tpOver: range(c.map(function (w) { return w.stats.tp_over; }), 0, '%'), nitrateOver: range(c.map(function (w) { return w.stats.nitrate_over; }), 0, '%'),
@@ -96,7 +116,13 @@
       garveyNitrate: signed(g.trends.NIT.est, 1) + '% a year', gullyBefore: fmt(D.flags.gully_before) + '%', gullyAfter: fmt(D.flags.gully_after) + '%', phosBefore: fmt(D.flags.phosphate_before) + '%', phosAfter: fmt(D.flags.phosphate_after) + '%',
       waterExplains: fmt(D.facts.garvey_load_explained_by_water) + '%', stormExplains: fmt(D.facts.storm_size_explains_tp) + '%', wsExplainsNitrate: fmt(D.facts.watershed_explains_nitrate) + '%', stormsInModel: fmt(D.facts.storms_in_model), coldRunoff: fmt(D.facts.garvey_cold_runoff) + '%', warmRunoff: fmt(D.facts.garvey_warm_runoff) + '%',
       bermCount: fmt(D.berms.count), waterways: fmt(D.berms.waterways), treated: fmt(D.berms.treated_share) + '%', treatedAll: fmt(D.berms.treated_share_all) + '%', bermPairs: fmt(D.berms.pairs), bermInside: signed(D.berms.inside_change, 0) + '%', practicesFirst: fmt(D.facts.practices_first), practicesLast: fmt(D.facts.practices_last), gullyDpLate: fmt(D.facts.gully_dp_late) + '%',
-      dissolvedShare: range(c.map(function (w) { return w.stats.dissolved_share; }), 0, '%'), tricksTp: fmt(tr.stats.tp_strength, 2), built: D.meta.built
+      dissolvedShare: range(c.map(function (w) { return w.stats.dissolved_share; }), 0, '%'), tricksTp: fmt(tr.stats.tp_strength, 2), built: D.meta.built,
+      recordSpan: recFirst + '–' + recLast,
+      recordYears: fmt(Math.min.apply(null, recYears)) + ' to ' + fmt(Math.max.apply(null, recYears)),
+      reportedWs: fmt(rec.length), reportedGaugeYears: fmt(recSum), allGaugeYears: fmt(T.gauge_years),
+      heldGaugeYears: fmt(T.gauge_years - recSum),
+      srpClear: trendPhrase('SRP'), nitClear: trendPhrase('NIT'),
+      tpClear: trendPhrase('TP'), tssClear: trendPhrase('TSS')
     };
     $$('[data-fill]').forEach(function (e) { var k = e.getAttribute('data-fill'); if (v[k] !== undefined) e.textContent = v[k]; });
   }
@@ -249,7 +275,7 @@
       ['nitrate_strength', 'Nitrate strength', 'mg N/L', 1, 'Nitrate moves with water through soil and tile drains. The federal guideline to protect aquatic life is 3 mg N/L.', 'chem'],
       ['sediment_strength', 'Sediment strength (soil in the water)', 'mg/L', 0, 'How much soil the water carries on average.', 'chem'],
       ['tp_top10', 'Phosphorus carried in the wettest tenth of the time', '%', 0, 'A high number means phosphorus leaves in a few big storms. This is true everywhere, most of all in the flashy streams.', 'chem'],
-      ['dissolved_share', 'Share of the phosphorus that is dissolved', '%', 0, 'The dissolved share is not trapped by berms or grassed waterways, which work by letting soil settle.', 'chem'],
+      ['dissolved_share', 'Share of the phosphorus that is dissolved', '%', 0, 'Settling does not remove the dissolved fraction, so berms and grassed waterways act mainly on the particulate part; reducing the volume of runoff reaches some of the rest.', 'chem'],
       ['tp_over', 'Samples above the phosphorus objective', '%', 0, 'Share of water samples above 0.03 mg/L. Most samples are storm samples.', 'chem']];
     var selM = $('#metric'); METRICS.forEach(function (m, i) { selM.appendChild(el('option', { value: i, text: m[1] })); });
     function drawMetric() {
@@ -317,7 +343,7 @@
         ), track));
       });
       host.appendChild(box); host.appendChild(el('div', { class: 'axis-ticks' }, el('span', { text: 'falling 20% a year' }), el('span', { text: 'no change' }), el('span', { text: 'rising 30% a year' })));
-      $('#trend-take').innerHTML = '<strong>How to read it.</strong> The dot is the best estimate of the yearly change after allowing for wet and dry conditions; the bar is the range it very likely lies in. A bar that crosses the black line means no clear change. ' + (clear.length ? 'Clear change for ' + MEASURE[k].toLowerCase() + ': ' + clear.join('; ') + '.' : 'For ' + MEASURE[k].toLowerCase() + ', no stream shows a clear change.') + (k === 'SRP' ? ' Dissolved phosphorus at Tricks Creek sits close to the smallest amount the lab can measure, so its trend is not reliable.' : '') + (k === 'NIT' ? ' At Shashawandah Creek the lab method and the sampling changed in 2021, so the rise there is not yet established.' : '');
+      $('#trend-take').innerHTML = '<strong>How to read it.</strong> The dot is the best estimate of the yearly change after allowing for wet and dry conditions; the bar is the range it very likely lies in. A bar that crosses the black line means no clear change. ' + (clear.length ? 'Clear change for ' + MEASURE[k].toLowerCase() + ': ' + clear.join('; ') + '. A clear rise and a clear fall are both shown here; neither is attributed to anything done on the land.' : 'For ' + MEASURE[k].toLowerCase() + ', no stream shows a clear change.') + (clear.some(function (s) { return s.indexOf('Gully') === 0; }) ? ' Trends at Gully Creek use only samples from before the December 2021 change at the gauge and are rated exploratory, so they should not be relied on.' : '') + (k === 'SRP' ? ' Dissolved phosphorus at Tricks Creek sits close to the smallest amount the lab can measure, so its trend is not reliable.' : '') + (k === 'NIT' ? ' At Shashawandah Creek the lab method and the sampling changed in 2021, so the rise there is not yet established.' : '');
     }
     selT.addEventListener('change', drawTrend); drawTrend();
     /* try it: how long to see a change */
@@ -335,7 +361,7 @@
     [sw, sm, sr, sl].forEach(function (e) { e.addEventListener('input', drawPower); e.addEventListener('change', drawPower); }); sw.value = 'garvey'; sr.value = 30; sl.value = '10'; drawPower();
     /* expected against detectable */
     var eb = $('#expected-bars'), solid = chemWs().filter(function (w) { return !w.indicative; }), scale = 50;
-    eb.appendChild(el('div', { class: 'row' }, el('div', {}, el('strong', { text: 'Change expected from the berms built in Garvey Glenn' })), el('div', { class: 'range-track' }, el('div', { class: 'range-fill', style: 'background:#c98a1b;left:' + (100 * D.berms.expected_low / scale) + '%;width:' + (100 * (D.berms.expected_high - D.berms.expected_low) / scale) + '%', text: fmt(D.berms.expected_low) + '–' + fmt(D.berms.expected_high) + '%' }))));
+    eb.appendChild(el('div', { class: 'row' }, el('div', {}, el('strong', { text: 'Change estimated for the berms built in Garvey Glenn' })), el('div', { class: 'range-track' }, el('div', { class: 'range-fill', style: 'background:#c98a1b;left:' + (100 * D.berms.expected_low / scale) + '%;width:' + (100 * (D.berms.expected_high - D.berms.expected_low) / scale) + '%', text: fmt(D.berms.expected_low) + '–' + fmt(D.berms.expected_high) + '%' }))));
     solid.forEach(function (w) { eb.appendChild(el('div', { class: 'row' }, el('div', {}, el('strong', { text: 'Changes smaller than this stay hidden at ' + w.name })), el('div', { class: 'range-track' }, el('div', { class: 'range-fill', style: 'background:' + rgba(w.color, 0.85) + ';left:0;width:' + (100 * w.detect.TP.strength / scale) + '%', text: 'below ' + fmt(w.detect.TP.strength) + '%' })))); });
     eb.appendChild(el('div', { class: 'axis-ticks' }, el('span', { text: '0%' }), el('span', { text: '25% lower phosphorus' }), el('span', { text: '50%' })));
     /* sampling design */
