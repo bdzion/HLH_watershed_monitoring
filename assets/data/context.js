@@ -68,7 +68,7 @@ window.HLH_CONTEXT = {
     {
       id: 'policy',
       label: 'I set policy or fund the work',
-      lead: 'Start with what can be concluded, what cannot yet be concluded, and what the monitoring is worth.',
+      lead: 'Begin with what the records support, what they do not yet support, and what the monitoring has made possible.',
       steps: [
         ['index.html#findings', 'The five findings', 'What the records support, with the mechanism behind each one.'],
         ['change.html', 'Trends and patterns', 'What the records show, and why a modest improvement would not yet be visible.'],
@@ -87,7 +87,7 @@ window.HLH_CONTEXT = {
         ['pathways.html', 'How water and nutrients move', 'Surface runoff, tile drainage and the channel, season by season.'],
         ['compare.html#within', 'Where it comes from', 'Tile outlets, field edges and berm ponds against the creek.'],
         ['watersheds.html', 'One watershed at a time', 'Full profile, including what each record can and cannot support.'],
-        ['change.html#detect', 'What monitoring can detect', 'How large a change has to be before your record can show it.']
+        ['change.html#detect', 'What monitoring can detect', 'The magnitude a change must reach before a record of this length and variability can resolve it.']
       ]
     }
   ],
@@ -601,7 +601,7 @@ window.HLH_CONTEXT = {
       }
     ],
     settled: [
-      'That export here is event-driven and cold-season weighted, and that a sampling programme built on calendar visits will under-estimate it.',
+      'That export is event-driven and cold-season weighted, and that a fixed-interval sampling programme will under-estimate it.',
       'That the area contributing runoff is variable, not fixed, so practices and targeting have to account for where water is actually generated.',
       'That a substantial share of the sediment reaching the Gully Creek outlet is channel-derived, which limits what field practices alone can deliver.',
       'That berms act on the channel as well as the field, by lowering peak discharge.',

@@ -359,7 +359,7 @@
           U.el('h3', {}, U.el('a', { href: 'watersheds.html#' + w.id, text: w.name })),
           U.el('p', { class: 'sbs-meta', text: w.partner_full }),
           U.el('p', { style: 'margin:0 0 10px' }, U.el('span', { class: 'chip neutral', text: w.strength })),
-          U.el('p', { class: 'small sbs-sum', text: w.summary }));
+          U.el('p', { class: 'small sbs-sum', text: U.summary(w.summary) }));
         if (w.cautions && w.cautions.length) {
           card.appendChild(U.el('details', { class: 'sbs-caution' },
             U.el('summary', { text: 'Keep in mind (' + w.cautions.length + ')' }),
@@ -466,8 +466,8 @@
       U.el('div', { class: 'table-scroll' }, tbl),
       U.el('p', { class: 'takeaway' }, U.el('strong', { text: 'How to read it. ' }),
         'The ', term('flow-weighted mean concentration', 'Flow-weighted mean concentration'),
-        ' is normally higher than the median sample. That gap is the storm signal: concentration rises with discharge, so the water carrying most of the volume is also the most concentrated. Where the FWMC sits far above the median, a programme of calendar-based ',
-        term('grab samples', 'Grab sample'), ' would have missed most of the ', term('load'), '.')));
+        ' normally exceeds the median sample concentration. The difference reflects positive concentration\u2013discharge behaviour: concentration increases with discharge, so the water conveying most of the volume also carries the highest concentrations. Where the flow-weighted mean lies well above the median, a fixed-interval programme of ',
+        term('grab samples', 'Grab sample'), ' would have under-represented most of the ', term('load'), '.')));
 
     /* detectability on all three bases, not just the most favourable one */
     if (w.detect) {
@@ -492,7 +492,7 @@
         U.el('p', { class: 'how', text: 'A real, sustained change smaller than these figures would not stand out from the year-to-year scatter in this record. The three columns are three ways of measuring the same stream, and they do not agree.' }),
         U.el('div', { class: 'table-scroll' }, dt),
         U.el('p', { class: 'takeaway' }, U.el('strong', { text: 'Why three columns. ' }),
-          'The flow-weighted mean concentration is the most sensitive basis, because dividing the annual load by the annual water volume removes most of the wet-year, dry-year swing. The annual load is the least sensitive, because it carries the full weight of the weather. Reporting only the best of the three would overstate what this record can prove, so all three are shown. Any claim about improvement should name which basis it used.')));
+          'The flow-weighted mean concentration is the most sensitive basis, because dividing annual load by annual water volume removes most of the between-year hydrological variability. Annual load is the least sensitive, because that variability is retained in full. Reporting only the most favourable of the three would overstate the sensitivity of this record, so all three are shown. Any statement of improvement drawn from it should identify the basis used.')));
     }
     rendered();
   }
