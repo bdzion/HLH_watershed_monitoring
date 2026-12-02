@@ -144,6 +144,17 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 .cov td { text-align: center; padding: 5px 0; border-radius: 4px; min-width: 28px; font-variant-numeric: tabular-nums; }
 .cov td.empty { background: #f1f3f4; color: transparent; }
 .cov td.unc { background: #fff; color: #b22222; border: 1px dashed #d9a3a3; font-size: .72rem; }
+/* support ratings: the chips are too wide for a fixed column in a half-width
+   card, so the chip sits above its question with a status-coloured rule */
+.suplist { list-style: none; padding: 0; margin: 0; }
+.suplist li { margin: 0 0 14px; padding-left: 12px; border-left: 3px solid #d7dde0; }
+.suplist li:last-child { margin-bottom: 0; }
+.suplist li.sup-full { border-left-color: #1c6b43; } .suplist li.sup-qual { border-left-color: #1f5f8f; }
+.suplist li.sup-expl { border-left-color: #b98a22; } .suplist li.sup-none { border-left-color: #9aa5aa; }
+.suplist .chip { margin-bottom: 5px; }
+.suplist .sup-q { display: block; line-height: 1.35; }
+.suplist .muted { display: block; margin-top: 2px; }
+.legend-row .unc-sw { background: #fff; border: 1px dashed #d9a3a3; }
 .legend-row { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .88rem; color: var(--muted); margin-top: 10px; }
 .legend-row span.sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
 

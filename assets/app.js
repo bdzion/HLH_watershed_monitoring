@@ -39,6 +39,8 @@
   }
   function fmt(v, d) { if (v === null || v === undefined || isNaN(v)) return '–'; var n = Number(v) + 0; return n.toLocaleString('en-CA', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function signed(v, d) { var n = Number(v) + 0; return (n > 0 ? '+' : '') + fmt(n, d); }
+  /* "2024", "2024 and 2025", "2022, 2023, 2024 and 2025" */
+  function list(a) { if (!a.length) return ''; if (a.length === 1) return String(a[0]); return a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function range(a, d, unit) { var lo = Math.min.apply(null, a), hi = Math.max.apply(null, a); return fmt(lo, d) + ' to ' + fmt(hi, d) + (unit || ''); }
   function ws(id) { return shownWs().filter(function (w) { return w.id === id; })[0]; }
   /* The watersheds this site presents. The generated data also carries the Sauble River,
@@ -87,6 +89,20 @@
         el('div', {}, el('h4', { text: 'Use of this site' }), el('ul', {}, el('li', {}, el('a', { href: 'terms.html', text: 'Terms of use and ownership' })), el('li', {}, el('a', { href: 'glossary.html', text: 'Glossary of terms' })), el('li', {}, el('a', { href: 'references.html', text: 'References and further reading' })), el('li', {}, el('a', { href: 'data.html', text: 'How the data were prepared' }))))),
       el('div', { class: 'legal', html: '&copy; 2026 Healthy Lake Huron watershed monitoring project. All rights reserved. The monitoring data belong to the conservation authorities that collected them. Nothing on this site may be copied, redistributed or reused without written permission. Map tiles &copy; OpenStreetMap contributors.' }))));
   }
+  /* What is known about dissolved phosphorus at one stream, read from the data:
+     how many results were set aside, from which year, the last year with a
+     usable result, and the last water year whose load could be split. Nothing
+     here is written into the prose, so a re-run cannot leave the text stale. */
+  function dpState(w) {
+    var c = w.coverage || {}, L = w.loads || [], out = { setAside: 0, firstSet: null, lastSample: null, lastLoad: null, lostYears: [] };
+    (c.years || []).forEach(function (y, i) {
+      var bad = (c.dp_uncertain || [])[i] || 0, ok = (c.dp || [])[i] || 0;
+      if (bad) { out.setAside += bad; if (out.firstSet === null) out.firstSet = y; }
+      if (ok) out.lastSample = y;
+    });
+    L.forEach(function (r) { if (r.dp === null) out.lostYears.push(r.year); else out.lastLoad = r.year; });
+    return out;
+  }
   function tips() {
     if (!D) return; var tip = el('div', { id: 'tip', role: 'tooltip' }); var TERMS = allTerms(); document.body.appendChild(tip);
     function find(name) { name = name.toLowerCase(); return TERMS.filter(function (g) { return g.term.toLowerCase().indexOf(name) === 0; })[0]; }
@@ -129,6 +145,16 @@
       garveyNitrate: signed(g.trends.NIT.est, 1) + '% a year', gullyBefore: fmt(D.flags.gully_before) + '%', gullyAfter: fmt(D.flags.gully_after) + '%', phosBefore: fmt(D.flags.phosphate_before) + '%', phosAfter: fmt(D.flags.phosphate_after) + '%',
       waterExplains: fmt(D.facts.garvey_load_explained_by_water) + '%', stormExplains: fmt(D.facts.storm_size_explains_tp) + '%', wsExplainsNitrate: fmt(D.facts.watershed_explains_nitrate) + '%', stormsInModel: fmt(D.facts.storms_in_model), coldRunoff: fmt(D.facts.garvey_cold_runoff) + '%', warmRunoff: fmt(D.facts.garvey_warm_runoff) + '%',
       bermCount: fmt(D.berms.count), waterways: fmt(D.berms.waterways), treated: fmt(D.berms.treated_share) + '%', treatedAll: fmt(D.berms.treated_share_all) + '%', bermPairs: fmt(D.berms.pairs), bermInside: signed(D.berms.inside_change, 0) + '%', practicesFirst: fmt(D.facts.practices_first), practicesLast: fmt(D.facts.practices_last), gullyDpLate: fmt(D.facts.gully_dp_late) + '%',
+      dpSetAside: fmt(c.reduce(function (n, w) { return n + dpState(w).setAside; }, 0)),
+      /* only the streams that actually lost a year to this; South Pine River has
+         set-aside results too but its record ends in 2020 for other reasons, and
+         naming it here would pin that ending on the wrong cause */
+      dpLoadEnds: (function () {
+        var by = {};
+        c.forEach(function (w) { var d = dpState(w); if (d.lostYears.length && d.lastLoad) { (by[d.lastLoad] = by[d.lastLoad] || []).push(w.name); } });
+        return list(Object.keys(by).sort().reverse().map(function (y) { return y + ' at ' + list(by[y]); }));
+      })(),
+      dpShashFirst: (function () { var sh = c.filter(function (w) { return w.id === 'shashawandah'; })[0]; return sh ? (dpState(sh).firstSet || '–') : '–'; })(),
       dissolvedShare: range(c.map(function (w) { return w.stats.dissolved_share; }), 0, '%'), tricksTp: fmt(tr.stats.tp_strength, 2), built: D.meta.built,
       reportedWs: fmt(rec.length),
       srpClear: trendPhrase('SRP'), nitClear: trendPhrase('NIT'),
@@ -184,12 +210,12 @@
       var tr = el('tr', {}, el('th', { class: 'row', scope: 'row', text: r[0] }));
       r[1].slice(first).forEach(function (v, i) {
         var td;
-        if (!v) { var u = ri === 4 ? c.dp_uncertain[first + i] : 0; td = u ? el('td', { class: 'unc', title: u + ' results that cannot be counted as dissolved phosphorus', text: '(' + u + ')' }) : el('td', { class: 'empty', text: '0' }); }
+        if (!v) { var u = ri === 4 ? c.dp_uncertain[first + i] : 0; td = u ? el('td', { class: 'unc', title: u + ' samples were taken and analysed, but their dissolved-phosphorus result was set aside', text: '(' + u + ')' }) : el('td', { class: 'empty', text: '0' }); }
         else { var a = r[2] === 'b' ? 0.18 + 0.8 * v / 100 : 0.18 + 0.8 * Math.min(Math.log(v + 1) / Math.log(301), 1); td = el('td', { style: 'background:' + (r[2] === 'b' ? 'rgba(31,95,168,' + a.toFixed(2) + ')' : 'rgba(213,94,0,' + a.toFixed(2) + ')') + ';color:' + (a > 0.6 ? '#fff' : '#1f2a30'), text: String(v) }); }
         tr.appendChild(td);
       }); tb.appendChild(tr);
     });
-    t.appendChild(tb); return el('div', {}, el('div', { class: 'table-scroll' }, t), el('div', { class: 'legend-row', html: '<span><span class="sw" style="background:rgba(31,95,168,.85)"></span>Share of days with a complete record</span><span><span class="sw" style="background:rgba(213,94,0,.8)"></span>Number of water samples (darker = more)</span><span><span class="sw" style="background:#f1f3f4"></span>Nothing recorded</span><span style="color:#b22222">(n) phosphate results that cannot be counted as dissolved phosphorus</span>' }));
+    t.appendChild(tb); return el('div', {}, el('div', { class: 'table-scroll' }, t), el('div', { class: 'legend-row', html: '<span><span class="sw" style="background:rgba(31,95,168,.85)"></span>Share of days with a complete record</span><span><span class="sw" style="background:rgba(213,94,0,.8)"></span>Number of water samples (darker = more)</span><span><span class="sw" style="background:#f1f3f4"></span>Nothing recorded</span><span style="color:#b22222"><span class="sw unc-sw"></span>(n) samples analysed, but their dissolved-phosphorus result set aside</span>' }));
   }
   function watersheds() {
     var pills = $('#ws-pills'), out = $('#ws-out'), mode = 'all';
@@ -250,8 +276,20 @@
           b1.setAttribute('aria-pressed', view === 'load' ? 'true' : 'false'); b2.setAttribute('aria-pressed', view === 'strength' ? 'true' : 'false');
           var L = w.loads, yrs = L.map(function (r) { return r.year; });
           if (view === 'load') {
-            chart('c-load', { data: { labels: yrs, datasets: [{ type: 'bar', label: 'Dissolved phosphorus (kg)', data: L.map(function (r) { return r.dp; }), backgroundColor: w.color, stack: 'p', yAxisID: 'y', order: 2 }, { type: 'bar', label: 'Other phosphorus, mostly attached to soil (kg)', data: L.map(function (r) { return r.dp === null ? r.tp : r.tp - r.dp; }), backgroundColor: rgba(w.color, 0.45), stack: 'p', yAxisID: 'y', order: 2 }, { type: 'line', label: 'Water passing the gauge (million m³)', data: L.map(function (r) { return r.water; }), borderColor: '#1f2a30', backgroundColor: '#1f2a30', borderWidth: 2, pointRadius: 3, yAxisID: 'y2', order: 1 }] }, options: { interaction: { mode: 'index', intersect: false }, scales: { x: axis('Year (October to September)', { stacked: true }), y: axis('Phosphorus carried (kg)', { stacked: true, beginAtZero: true }), y2: axis('Water (million m³)', { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } }) }, plugins: { legend: { position: 'bottom' } } } });
-            tk2.innerHTML = '<strong>What it shows.</strong> The bars rise and fall with the black line: a wet year carries a lot of phosphorus and a dry year little, whatever happens on the land. That is why the annual load says more about the weather than about management.' + (w.id === 'gully' ? ' Amounts before 2022 are probably too high because of the gauge issue described below.' : '') + (L.some(function (r) { return r.dp === null; }) ? ' Years with a single pale bar have no usable dissolved-phosphorus results.' : '');
+            var ds = [];
+            if (L.some(function (r) { return r.dp !== null; })) {
+              ds.push({ type: 'bar', label: 'Dissolved phosphorus (kg)', data: L.map(function (r) { return r.dp; }), backgroundColor: w.color, stack: 'p', yAxisID: 'y', order: 2 });
+              ds.push({ type: 'bar', label: 'Other phosphorus, mostly attached to soil (kg)', data: L.map(function (r) { return r.dp === null ? null : r.tp - r.dp; }), backgroundColor: rgba(w.color, 0.45), stack: 'p', yAxisID: 'y', order: 2 });
+            }
+            if (L.some(function (r) { return r.dp === null; })) {
+              ds.push({ type: 'bar', label: 'Total phosphorus, split not measured (kg)', data: L.map(function (r) { return r.dp === null ? r.tp : null; }), backgroundColor: '#c6ccd0', borderColor: '#8d979d', borderWidth: 1, stack: 'p', yAxisID: 'y', order: 2 });
+            }
+            chart('c-load', { data: { labels: yrs, datasets: ds.concat([{ type: 'line', label: 'Water passing the gauge (million m³)', data: L.map(function (r) { return r.water; }), borderColor: '#1f2a30', backgroundColor: '#1f2a30', borderWidth: 2, pointRadius: 3, yAxisID: 'y2', order: 1 }]) }, options: { interaction: { mode: 'index', intersect: false }, scales: { x: axis('Year (October to September)', { stacked: true }), y: axis('Phosphorus carried (kg)', { stacked: true, beginAtZero: true }), y2: axis('Water (million m³)', { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } }) }, plugins: { legend: { position: 'bottom' },
+              /* a year with no usable dissolved result carries null, not zero. Without
+                 this filter the shared tooltip renders it as "Dissolved phosphorus: 0",
+                 which states a measurement that was never made. */
+              tooltip: { filter: function (c) { return c.raw !== null && c.raw !== undefined; } } } } });
+            tk2.innerHTML = '<strong>What it shows.</strong> The bars rise and fall with the black line: a wet year carries a lot of phosphorus and a dry year little, whatever happens on the land. That is why the annual load says more about the weather than about management.' + (w.id === 'gully' ? ' Amounts before 2022 are probably too high because of the gauge issue described below.' : '') + (L.some(function (r) { return r.dp === null; }) ? ' A grey bar is a year measured for total phosphorus but without enough usable dissolved results to split it: the total is real, the split is unknown rather than zero.' : '');
           } else {
             chart('c-load', { type: 'line', data: { labels: yrs, datasets: [{ label: 'Total phosphorus, flow-weighted mean concentration (mg/L)', data: L.map(function (r) { return r.strength; }), borderColor: w.color, backgroundColor: w.color, borderWidth: 3, pointRadius: 4, tension: 0.2 }, { label: 'Ontario objective (0.03 mg/L)', data: yrs.map(function () { return D.objectives.tp; }), borderColor: '#b22222', borderDash: [6, 5], borderWidth: 2, pointRadius: 0 }] }, options: { scales: { x: axis('Year (October to September)'), y: axis('Total phosphorus, flow-weighted mean concentration (mg/L)', { beginAtZero: true }) }, plugins: { legend: { position: 'bottom' } } } });
             tk2.innerHTML = '<strong>What it shows.</strong> The flow-weighted mean concentration is the annual load divided by the annual water volume: the average concentration of all the water that passed. It removes most of the wet-year, dry-year effect, so it is the fairer basis for comparing years. A falling line would be good news.';
@@ -261,9 +299,24 @@
         drawLoad();
       }
       /* coverage, support, cautions */
-      out.appendChild(el('div', { style: 'margin-top:20px' }, fig('What was measured, year by year', 'Each column is a calendar year (the last two digits). Blue rows show how complete the rain and flow records are; orange rows count the water samples with a usable result.', coverageGrid(w))));
-      var sup = el('ul', { class: 'clean', style: 'list-style:none;padding:0' });
-      w.support.forEach(function (x) { var st = STATUS[x.status]; sup.appendChild(el('li', { style: 'display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start;margin-bottom:10px' }, el('span', {}, el('span', { class: 'chip ' + st[0], text: st[1] })), el('span', {}, el('strong', { text: question(x.analysis) }), el('br'), el('span', { class: 'muted small', text: plain(x.basis) + '.' })))); });
+      var dps = dpState(w), covNote = el('div');
+      if (dps.setAside) {
+        covNote.appendChild(el('p', { class: 'callout warn', style: 'margin:14px 0 0', html:
+          '<strong>Why some dissolved-phosphorus cells are in brackets.</strong> Sampling did not stop. From ' + dps.firstSet + ' onward, ' + fmt(dps.setAside) +
+          ' dissolved-phosphorus results here did not pass the check against total phosphorus and were set aside. The samples were still collected and analysed, and their total phosphorus, sediment and nitrate are used as normal &mdash; only the one measurement from each was dropped. ' +
+          (dps.lastSample ? 'The last calendar year with usable dissolved results is ' + dps.lastSample + '. ' : '') +
+          (dps.lostYears.length ? 'Too few survive to split the load for the ' + list(dps.lostYears) + ' water ' + (dps.lostYears.length > 1 ? 'years' : 'year') + ' (October to September), so the chart below shows ' + (dps.lostYears.length > 1 ? 'those years' : 'that year') + ' as one undivided bar: the total is measured, the split is unknown rather than zero. ' : '') +
+          '<a href="data.html#flags">What the check is, and why it fails &rarr;</a>' }));
+      }
+      out.appendChild(el('div', { style: 'margin-top:20px' }, fig('What was measured, year by year', 'Each column is a calendar year (the last two digits). Blue rows show how complete the rain and flow records are; orange rows count the water samples with a usable result.', el('div', {}, coverageGrid(w), covNote))));
+      var sup = el('ul', { class: 'suplist' });
+      w.support.forEach(function (x) {
+        var st = STATUS[x.status];
+        sup.appendChild(el('li', { class: 'sup-' + st[0] },
+          el('span', { class: 'chip ' + st[0], text: st[1] }),
+          el('strong', { class: 'sup-q', text: question(x.analysis) }),
+          el('span', { class: 'muted small', text: plain(x.basis) + '.' })));
+      });
       out.appendChild(el('div', { class: 'grid c2', style: 'margin-top:20px' }, el('div', { class: 'card' }, el('h3', { text: 'What this record can and cannot tell us' }), sup), el('div', { class: 'card tint' }, el('h3', { text: 'Things to keep in mind' }), el('ul', { class: 'clean' }, w.cautions.map(function (c) { return el('li', { text: c }); })))));
       /* partner checks and data requests, filled by assets/explore.js */
       out.appendChild(el('div', { id: 'ws-partner' }));
@@ -285,7 +338,7 @@
       ['nitrate_strength', 'Nitrate, flow-weighted mean concentration', 'mg N/L', 1, 'Nitrate moves with water through soil and tile drains. The federal guideline to protect aquatic life is 3 mg N/L.', 'chem'],
       ['sediment_strength', 'Total suspended solids, flow-weighted mean concentration', 'mg/L', 0, 'The average concentration of suspended sediment in all the water that passed.', 'chem'],
       ['tp_top10', 'Total phosphorus load delivered in the highest 10% of flows', '%', 0, 'A high number means phosphorus leaves in a few big storms. This is true everywhere, most of all in the flashy streams.', 'chem'],
-      ['dissolved_share', 'Dissolved fraction of total phosphorus', '%', 0, 'Settling does not remove the dissolved fraction, so berms and grassed waterways act mainly on the particulate part; reducing the volume of runoff reaches some of the rest.', 'chem'],
+      ['dissolved_share', 'Dissolved fraction of total phosphorus', '%', 0, 'Settling does not remove the dissolved fraction, so berms and grassed waterways act mainly on the particulate part; reducing the volume of runoff reaches some of the rest. Worked out only from samples whose dissolved result passed the laboratory check, so it does not cover the recent set-aside period at any stream.', 'chem'],
       ['tp_over', 'Exceedance frequency, total phosphorus objective', '%', 0, 'The share of samples above 0.03 mg/L. Most are storm samples, so this describes storm water rather than an average day.', 'chem']];
     var selM = $('#metric'); METRICS.forEach(function (m, i) { selM.appendChild(el('option', { value: i, text: m[1] })); });
     function drawMetric() {
