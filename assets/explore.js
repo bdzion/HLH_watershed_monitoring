@@ -498,6 +498,32 @@
   }
 
   /* ================================================================== *
+   * 5b. Partner checks and data requests  (watersheds.html)
+   * ================================================================== */
+  function wsPartner(w) {
+    var host = U.$('#ws-partner'); if (!host) return;
+    var n = (CTX.watershed_notes || {})[w.id];
+    host.innerHTML = '';
+    if (!n) return;
+    function col(title, lead, rows, cls) {
+      return U.el('div', { class: 'card ' + (cls || '') },
+        U.el('h3', { text: title }),
+        U.el('p', { class: 'small muted', text: lead }),
+        U.el('dl', { class: 'ask' }, rows.map(function (r) {
+          return U.el('div', {}, U.el('dt', { text: r[0] }), U.el('dd', { text: r[1] }));
+        })));
+    }
+    host.appendChild(U.el('section', { class: 'partner-block' },
+      U.el('h3', { class: 'pb-head', text: 'For ' + n.partner }),
+      U.el('p', { class: 'small muted', style: 'margin:0 0 14px',
+        text: 'Working notes, not caveats. The first column lists questions the project has raised that the authority can answer from its own records; the second lists data that would lift what this record is able to support. Both come from the feasibility assessment, where the reason each analysis is rated as it is names what is missing.' }),
+      U.el('div', { class: 'grid c2' },
+        col('Being checked with the authority', 'Questions raised, and what settling each one would change.', n.checks),
+        col('Data that would strengthen this record', 'What would move an analysis from exploratory to usable.', n.needs, 'tint'))));
+    rendered();
+  }
+
+  /* ================================================================== *
    * 6. Detectability by basis  (change.html #basis-table)
    * ================================================================== */
   function detectBasis(host) {
@@ -909,11 +935,14 @@
       policyBlock(U.$('#policy'));
     },
     watersheds: function () {
-      function apply(w) { if (!w || !w.stats) return; wsSignature(w); wsDistribution(w); }
+      function apply(w) { if (!w || !w.stats) return; wsSignature(w); wsDistribution(w); wsPartner(w); }
       document.addEventListener('hlh:watershed', function (e) { apply(e.detail); });
-      /* app.js has already rendered the first profile, so catch up with it now */
-      var id = (location.hash || '').slice(1);
-      apply(U.ws(id) || U.ws('garvey'));
+      /* app.js has already rendered the first profile by the time this runs, so catch
+         up with it. Read which one off the pressed pill rather than repeating app.js's
+         default here: two copies of that default would drift apart silently and the
+         panels would then describe a different watershed from the profile above them. */
+      var pressed = U.$('#ws-pills .pill[aria-pressed="true"]');
+      apply(pressed ? U.ws(pressed.getAttribute('data-id')) : null);
     },
     compare: function () {
       var sel = U.$('#wselect'); if (sel) selectorUI(sel);

@@ -70,12 +70,12 @@ window.HLH_CONTEXT = {
       label: 'I set policy or fund the work',
       lead: 'Start with what can be concluded, what cannot yet be concluded, and what the monitoring is worth.',
       steps: [
-        ['index.html#short', 'Five findings', 'The short version, with the mechanism behind each one.'],
+        ['index.html#findings', 'The five findings', 'What the records support, with the mechanism behind each one.'],
         ['change.html', 'Trends and patterns', 'What the records show, and why a modest improvement would not yet be visible.'],
         ['pathways.html#levers', 'Practices and pathways', 'Which practices can and cannot act on what these streams are carrying.'],
         ['knowledge.html', 'What it has made possible', 'The work built on this record, and what it settled.'],
         ['next.html#indicators', 'Indicators', 'What to ask for in future reporting.'],
-        ['data.html#flags', 'Open questions', 'Three issues that must be settled before the numbers harden.']
+        ['data.html#flags', 'Quality control', 'The three checks open with partners, and what answering each would unlock.']
       ]
     },
     {
@@ -452,6 +452,81 @@ window.HLH_CONTEXT = {
       used_for: 'That freeze-thaw release of dissolved phosphorus from cover crops depends on species and frost exposure, and that in an Ontario field setting the released phosphorus was not reflected in runoff concentrations.'
     }
   ],
+
+  /* ------------------------------------------------------------------ *
+   * 7b. Per-watershed quality checks and data requests.
+   *     These are working notes for the conservation authorities, not public
+   *     warnings. Each `check` is a question the project has raised and the
+   *     authority can answer from its own records; each `need` is data that
+   *     would lift what this record can support. Both are drawn from the
+   *     feasibility assessment in the technical report, where the reason each
+   *     analysis is rated as it is names what is missing.
+   * ------------------------------------------------------------------ */
+  watershed_notes: {
+    gully: {
+      partner: 'Ausable Bayfield Conservation Authority',
+      checks: [
+        ['The December 2021 shift in the stage record', 'The recorded water level drops about 9 cm. Was this a rating shift, a datum change or a sensor reseat? The gauge rating history would settle it, and if the shift can be dated and quantified the earlier record could be rescaled rather than permanently qualified — recovering roughly a decade of load estimates.'],
+        ['Dissolved phosphorus method after mid-2024', 'Reported dissolved phosphorus exceeds total phosphorus in some samples, which usually means the sample was not filtered. Confirming the laboratory method and the filtration step would either restore those results or date the change cleanly.']
+      ],
+      needs: [
+        ['Discharge at the within-watershed stations', 'The tile outlet, field edges and berm ponds are measured for concentration only. Adding discharge there would convert the only direct pathway evidence the project holds from ratios into contributions, which is the single highest-value addition anywhere in the network.'],
+        ['A dated inventory of practices for the whole catchment', 'Berm-scale evidence exists, but without dated records of what was built where, no change in the stream can be matched to work on the land.'],
+        ['A field-checked contributing area', 'The 10.6 km² area is model-delineated. Confirming it on the ground would move yields from exploratory to usable.']
+      ]
+    },
+    garvey: {
+      partner: 'Maitland Valley Conservation Authority',
+      checks: [
+        ['The contributing area', 'The 13.4 km² area was delineated here from a 1 m elevation model and has not been field-checked. Confirmation would firm up every per-hectare figure for this watershed.'],
+        ['Whether the gauge is heated', 'It is not recorded either way. It matters for how much confidence to place in winter flow, which is when most of the load moves.'],
+        ['Dissolved phosphorus method after mid-2024', 'The same laboratory question as at Gully Creek.']
+      ],
+      needs: [
+        ['Soils, land use, tile drainage extent and management records', 'The elevation model, boundary, watercourses, berm inventory, flow, rainfall and chemistry are in hand. These four are what still stand between this watershed and a calibrated model.'],
+        ['A comparison or control catchment', 'The dated practice inventory supports a before-and-after look, but with no control there is no basis for a causal claim about what the practices achieved.'],
+        ['Continued dating of new practices', 'The inventory is the reason this is the best site in the network for testing practice effects. Its value depends on staying current.']
+      ]
+    },
+    tricks: {
+      partner: 'Ausable Bayfield Conservation Authority',
+      checks: [
+        ['Reporting and detection limits for dissolved phosphorus', 'Values sit close to the smallest amount the laboratory can measure, so the trend is sensitive to how non-detects were handled and to any change in the limit over the record. The limits used in each period would let the trend be assessed properly.']
+      ],
+      needs: [
+        ['A contributing area and an elevation model', 'Their absence is what makes the runoff ratio, yields and model set-up impossible here, despite this being the longest flow record in the network.'],
+        ['Any practice information for the catchment', 'None is held, so no question about management can be asked of this record at all.'],
+        ['A second sampling station', 'One station means nothing can be compared within the watershed.']
+      ]
+    },
+    southpine: {
+      partner: 'Saugeen Valley Conservation Authority',
+      checks: [
+        ['The contributing area', 'It is currently only bracketed between 25 and 44 km², which is too wide to use. A delineated boundary would unlock yields and the runoff ratio.'],
+        ['The cause of the long flow gaps', 'Four of fifteen years have extended gaps. Knowing whether these were equipment outages, ice or data handling would say whether any of the record can be recovered.']
+      ],
+      needs: [
+        ['An elevation model and catchment boundary', 'Only subwatershed polygons exist, which is the main barrier to modelling here.'],
+        ['Sampling in recent years', 'Only five years carry enough samples for an annual load, and the most recent is 2020. Without newer years this watershed drops out of any trend reporting.'],
+        ['Low-flow and summer samples', 'Storm coverage is good; the quiet end of the range is thin, which skews the picture of ordinary conditions.'],
+        ['Practice information', 'None is held for this catchment.']
+      ]
+    },
+    shashawandah: {
+      partner: 'St. Clair Region Conservation Authority',
+      checks: [
+        ['Gauge position and the status of the flow record', 'The position is assumed and all values are provisional. Confirming both, and the status of the period coded suspect from mid-2019 to mid-2021, would change how much of this record can be used.'],
+        ['The 40% of 2024 filled by the agency', 'Knowing the method used would say whether that year can carry a load estimate.'],
+        ['Filtered dissolved phosphorus after 2020', 'The filtered series ends in 2020. Whether it stopped or changed method determines if the dissolved fraction can be reported at all for recent years.']
+      ],
+      needs: [
+        ['A contributing area and an elevation model', 'Neither exists at the gauge, which rules out yields, the runoff ratio and modelling.'],
+        ['Time of day for grab samples', 'Hand samples carry no time, so they are matched to midday flow. Times would sharpen every concentration–discharge relation in this record.'],
+        ['Samples at the highest flows', 'In a typical year about 16% of the water passes above the highest flow ever sampled here, so the biggest events are extrapolated rather than measured.'],
+        ['Land-management surveys tied to the gauge catchment', 'Surveys and stewardship projects exist but are not linked to the area draining to the gauge, so they cannot yet be used.']
+      ]
+    }
+  },
 
   /* ------------------------------------------------------------------ *
    * 8. What the monitoring record has made possible.
