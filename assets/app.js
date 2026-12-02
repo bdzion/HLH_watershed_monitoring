@@ -35,6 +35,21 @@
   var PLAIN = [[/DEM-derived area/g, 'area worked out from an elevation model'], [/area model-delineated/g, 'area taken from an earlier model'], [/area delineated here from the DEM/g, 'area worked out here from an elevation model'], [/1 m DEM/g, 'detailed elevation model'], [/no DEM/g, 'no elevation model'], [/or DEM/g, 'or elevation model'], [/\bDEM\b/g, 'digital elevation model (DEM)'], [/SWAT boundary, 64 subbasins, streams/g, 'an earlier model set-up with boundary, sub-areas, streams'], [/a rating review before calibration/g, 'its gauge checked first'],
     [/flow-concentration relation/g, 'concentration–discharge relation'], [/flow-weighted concentrations hold, loads carry the flow uncertainty/g, 'flow-weighted mean concentrations hold; annual loads carry the flow uncertainty'], [/load years/g, 'years with enough samples'], [/water years/g, 'years'], [/\(km2\)|km2/g, 'km²'], [/storm-sampler/g, 'storm-sampler'], [/the 2021 step/g, 'the 2021 change at the gauge'], [/a step in December 2021/g, 'a change at the gauge in December 2021'], [/before the step/g, 'before that change'], [/contributing area/g, 'contributing drainage area'], [/provisional/g, 'provisional (not yet final)']];
   function plain(s) { PLAIN.forEach(function (p) { s = s.replace(p[0], p[1]); }); return s.charAt(0).toUpperCase() + s.slice(1); }
+  /* The generated watershed summaries are written loosely in places. These are
+     phrase-level substitutions only, so any figure or claim the generator
+     produced survives a re-run; nothing is restated or added here. */
+  var SUMMARY = [
+    [/The steady one\. Storms rise and fall more slowly here and the water carries the least/g, 'The least responsive of the five. Event hydrographs rise and recede more slowly, and concentrations are the lowest'],
+    [/A small stream that rises and falls within hours\./g, 'A small, highly responsive stream, rising and receding within hours.'],
+    [/so it shows where water and nutrients come from on the way to the creek/g, 'which allows source areas and transport pathways to be examined within the watershed'],
+    [/almost dry in summer and in flood within hours of heavy rain/g, 'near-zero flow in summer and a rapid response to heavy rainfall'],
+    [/which makes it the best place to test what conservation practices achieve/g, 'which makes it the most suitable of the five for evaluating the effect of conservation practices'],
+    [/A stream that sends almost all of its phosphorus to the lake in winter and spring/g, 'A stream exporting almost all of its phosphorus in winter and spring'],
+    [/Sampling was strong until 2020 and has thinned since, so recent years cannot yet be summed up reliably/g, 'Sampling was intensive until 2020 and has been sparse since, so recent years cannot yet be summarized reliably'],
+    [/The stream with the most nitrate and the most phosphorus between storms/g, 'The stream with the highest nitrate and the highest between-event phosphorus concentrations'],
+    [/so it responds to rain over days rather than hours/g, 'so it responds to rainfall over days rather than hours']
+  ];
+  function summary(s) { SUMMARY.forEach(function (p) { s = s.replace(p[0], p[1]); }); return s; }
   /* The analysis names come from the feasibility assessment. A few are shown in
      the form the literature uses, without editing the generated data file. */
   var ANALYSIS = {
@@ -186,7 +201,7 @@
       info.innerHTML = '';
       info.appendChild(el('span', { class: 'eyebrow', text: w.partner_full }));
       info.appendChild(el('h3', { text: w.name }));
-      info.appendChild(el('p', { text: w.summary }));
+      info.appendChild(el('p', { text: summary(w.summary) }));
       if (w.stats) {
         var rows = [['Contributing drainage area', w.area_gauge ? fmt(w.area_gauge, 1) + ' km²' : 'not yet mapped'], ['Flow 24 hours after the storm peak', fmt(w.stats.after24) + '% of the peak']];
         if (w.has_chem) rows.push(['Total phosphorus, FWMC', fmt(w.stats.tp_strength, 2) + ' mg/L (' + fmt(w.stats.tp_strength / D.objectives.tp, 0) + ' times the objective)'], ['Nitrate, FWMC', fmt(w.stats.nitrate_strength, 1) + ' mg N/L']);
@@ -305,10 +320,10 @@
                  this filter the shared tooltip renders it as "Dissolved phosphorus: 0",
                  which states a measurement that was never made. */
               tooltip: { filter: function (c) { return c.raw !== null && c.raw !== undefined; } } } } });
-            tk2.innerHTML = '<strong>What it shows.</strong> The bars rise and fall with the black line: a wet year carries a lot of phosphorus and a dry year little, whatever happens on the land. That is why the annual load says more about the weather than about management.' + (w.id === 'gully' ? ' Amounts before 2022 are probably too high because of the gauge issue described below.' : '') + (L.some(function (r) { return r.dp === null; }) ? ' A grey bar is a year measured for total phosphorus but without enough usable dissolved results to split it: the total is real, the split is unknown rather than zero.' : '');
+            tk2.innerHTML = '<strong>What it shows.</strong> Annual load tracks annual discharge closely, so the between-year pattern is driven largely by hydrology rather than by management. Flow-weighted mean concentration, on the other tab, removes most of that effect.' + (w.id === 'gully' ? ' Amounts before 2022 are probably too high because of the gauge issue described below.' : '') + (L.some(function (r) { return r.dp === null; }) ? ' A grey bar is a year measured for total phosphorus but without enough usable dissolved results to split it: the total is real, the split is unknown rather than zero.' : '');
           } else {
             chart('c-load', { type: 'line', data: { labels: yrs, datasets: [{ label: 'Total phosphorus, flow-weighted mean concentration (mg/L)', data: L.map(function (r) { return r.strength; }), borderColor: w.color, backgroundColor: w.color, borderWidth: 3, pointRadius: 4, tension: 0.2 }, { label: 'Ontario objective (0.03 mg/L)', data: yrs.map(function () { return D.objectives.tp; }), borderColor: '#b22222', borderDash: [6, 5], borderWidth: 2, pointRadius: 0 }] }, options: { scales: { x: axis('Year (October to September)'), y: axis('Total phosphorus, flow-weighted mean concentration (mg/L)', { beginAtZero: true }) }, plugins: { legend: { position: 'bottom' } } } });
-            tk2.innerHTML = '<strong>What it shows.</strong> The flow-weighted mean concentration is the annual load divided by the annual water volume: the average concentration of all the water that passed. It removes most of the wet-year, dry-year effect, so it is the fairer basis for comparing years. A falling line would be good news.';
+            tk2.innerHTML = '<strong>What it shows.</strong> The flow-weighted mean concentration is the annual load divided by the annual water volume, that is, the discharge-weighted mean concentration of the water passing the gauge. It removes most of the between-year hydrological variability and is therefore the more appropriate basis for comparing years.';
           }
           numbers(nb, ['Year', 'Total phosphorus (kg)', 'Dissolved phosphorus (kg)', 'Water (million m³)', 'Flow-weighted mean concentration (mg/L)'], L.map(function (r) { return [r.year, fmt(r.tp), r.dp === null ? '–' : fmt(r.dp), fmt(r.water, 2), fmt(r.strength, 3)]; }));
         };
@@ -535,7 +550,7 @@
     window.HLHUI = {
       D: D, CTX: CTX, $: $, $$: $$, el: el, fmt: fmt, signed: signed, range: range, chart: chart, axis: axis,
       numbers: numbers, ws: ws, chemWs: chemWs, flowWs: flowWs, rgba: rgba, short: short, need: need,
-      plain: plain, question: question, charts: charts,
+      plain: plain, question: question, analysis: analysis, summary: summary, charts: charts,
       MEASURE: MEASURE, UNIT: UNIT, STATUS: STATUS, MONTHS: MONTHS, allTerms: allTerms
     };
     var page = document.body.getAttribute('data-page'), run = { home: home, watersheds: watersheds, compare: compare, change: change, data: data, glossary: glossary }[page];
