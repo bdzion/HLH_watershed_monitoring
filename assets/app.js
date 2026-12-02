@@ -78,7 +78,11 @@
     var ft = $('#site-footer');
     ft.appendChild(el('footer', { class: 'site-footer' }, el('div', { class: 'wrap' },
       el('div', { class: 'cols' },
-        el('div', {}, el('h4', { text: 'About this site' }), el('p', { text: 'A guide to more than a decade of stream monitoring by conservation authorities in watersheds draining to Lake Huron. Results are summaries; no raw data are provided here.' }), el('p', { class: 'small', text: 'Last updated ' + (D ? D.meta.built : '') + '.' })),
+        el('div', {}, el('h4', { text: 'About this site' }),
+          el('p', { text: 'A guide to more than a decade of stream monitoring by conservation authorities in watersheds draining to Lake Huron. Results are summaries; no raw data are provided here.' }),
+          el('p', { class: 'credit', html: 'Developed by <strong>Dr.&nbsp;Md Bodrud-Doza</strong> and <strong>Mari Veliz</strong>.' }),
+          el('p', { class: 'small', html: 'To report an error, question a number, or ask about anything on this site: <a href="mailto:mbodrudd@uoguelph.ca">mbodrudd@uoguelph.ca</a>' }),
+          el('p', { class: 'small', text: 'Last updated ' + (D ? D.meta.built : '') + '.' })),
         el('div', {}, el('h4', { text: 'Explore' }), el('ul', {}, PAGES.map(function (p) { return el('li', {}, el('a', { href: p[0], text: p[1] })); }))),
         el('div', {}, el('h4', { text: 'Use of this site' }), el('ul', {}, el('li', {}, el('a', { href: 'terms.html', text: 'Terms of use and ownership' })), el('li', {}, el('a', { href: 'glossary.html', text: 'Glossary of terms' })), el('li', {}, el('a', { href: 'references.html', text: 'References and further reading' })), el('li', {}, el('a', { href: 'data.html', text: 'How the data were prepared' }))))),
       el('div', { class: 'legal', html: '&copy; 2026 Healthy Lake Huron watershed monitoring project. All rights reserved. The monitoring data belong to the conservation authorities that collected them. Nothing on this site may be copied, redistributed or reused without written permission. Map tiles &copy; OpenStreetMap contributors.' }))));
