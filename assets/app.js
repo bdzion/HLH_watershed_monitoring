@@ -4,19 +4,27 @@
   'use strict';
   var D = window.HLH;
   var CTX = window.HLH_CONTEXT || null;
-  var PAGES = [['index.html', 'Home', 'home'], ['watersheds.html', 'Watersheds', 'watersheds'], ['compare.html', 'Compare', 'compare'], ['pathways.html', 'Pathways', 'pathways'], ['change.html', 'Is it improving?', 'change'], ['next.html', 'What comes next', 'next'], ['data.html', 'The data', 'data'], ['glossary.html', 'Glossary', 'glossary']];
+  var PAGES = [['index.html', 'Home', 'home'], ['watersheds.html', 'Watersheds', 'watersheds'], ['compare.html', 'Compare', 'compare'], ['pathways.html', 'Pathways', 'pathways'], ['change.html', 'Trends and patterns', 'change'], ['knowledge.html', 'Knowledge', 'knowledge'], ['next.html', 'Next steps', 'next'], ['data.html', 'Data', 'data'], ['glossary.html', 'Glossary', 'glossary']];
   /* the generated glossary plus the hand-maintained additions in context.js */
-  function allTerms() { var g = (D && D.glossary) ? D.glossary.slice() : []; if (CTX && CTX.glossary_extra) g = g.concat(CTX.glossary_extra); return g.sort(function (a, b) { return a.term.localeCompare(b.term, 'en-CA'); }); }
-  var MEASURE = { TP: 'Total phosphorus', SRP: 'Dissolved phosphorus', TSS: 'Sediment (soil in the water)', NIT: 'Nitrate' };
+  function allTerms() {
+    var g = (D && D.glossary) ? D.glossary.slice() : [];
+    /* context.js may restate a generated definition; the generated file is overwritten
+       by the analysis package, so the replacement is applied here instead of there */
+    var ov = (CTX && CTX.glossary_overrides) || {};
+    g = g.map(function (t) { return ov[t.term] ? { term: t.term, meaning: ov[t.term] } : t; });
+    if (CTX && CTX.glossary_extra) g = g.concat(CTX.glossary_extra);
+    return g.sort(function (a, b) { return a.term.localeCompare(b.term, 'en-CA'); });
+  }
+  var MEASURE = { TP: 'Total phosphorus (TP)', SRP: 'Soluble reactive phosphorus (SRP)', TSS: 'Total suspended solids (TSS)', NIT: 'Nitrate (NO₃-N)' };
   var UNIT = { TP: 'mg/L', SRP: 'mg/L', TSS: 'mg/L', NIT: 'mg N/L' };
-  var STATUS = { 'fully supported': ['full', 'Solid'], 'supported with qualifications': ['qual', 'Usable with care'], 'exploratory only': ['expl', 'First look only'], 'not supported': ['none', 'Not possible yet'] };
+  var STATUS = { 'fully supported': ['full', 'Fully supported'], 'supported with qualifications': ['qual', 'Supported with qualifications'], 'exploratory only': ['expl', 'Exploratory only'], 'not supported': ['none', 'Not supported'] };
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   /* the analysis names and reasons come from the technical report; these put them into everyday words */
   var QUESTION = { 'Flow regime and storm response (signatures, hydrographs)': 'How the stream responds to rain', 'Rain-runoff balance (runoff as a share of rain)': 'How much of the rain becomes stream flow', 'Concentration levels and seasonality': 'How strong the water is, and when', 'Concentration-flow relations and storm hysteresis': 'How water quality changes during storms',
     'Yearly loads and flow-weighted concentrations': 'How much is carried each year', 'Yields per hectare': 'How much leaves each hectare', 'Flow-adjusted trends': 'Whether the water is changing over time', 'Within-watershed comparison (upstream, tile, field edge, berm)': 'Where it comes from inside the watershed',
     'Response to conservation practices (attribution)': 'Whether conservation practices caused a change', 'Detectability of future change (minimum detectable change, power)': 'How big a change the record could show', 'Watershed model set-up and calibration': 'Readiness for a watershed model' };
-  var PLAIN = [[/DEM-derived area/g, 'area worked out from an elevation model'], [/area model-delineated/g, 'area taken from an earlier model'], [/area delineated here from the DEM/g, 'area worked out here from an elevation model'], [/1 m DEM/g, 'detailed elevation model'], [/no DEM/g, 'no elevation model'], [/or DEM/g, 'or elevation model'], [/\bDEM\b/g, 'elevation model'], [/SWAT boundary, 64 subbasins, streams/g, 'an earlier model set-up with boundary, sub-areas, streams'], [/a rating review before calibration/g, 'its gauge checked first'],
-    [/flow-concentration relation/g, 'link between flow and water quality'], [/flow-weighted concentrations hold, loads carry the flow uncertainty/g, 'the strength of the water holds; the amounts carry the flow uncertainty'], [/load years/g, 'years with enough samples'], [/water years/g, 'years'], [/\(km2\)|km2/g, 'km²'], [/storm-sampler/g, 'storm-sampler'], [/the 2021 step/g, 'the 2021 change at the gauge'], [/a step in December 2021/g, 'a change at the gauge in December 2021'], [/before the step/g, 'before that change'], [/contributing area/g, 'area draining to the gauge'], [/provisional/g, 'provisional (not yet final)']];
+  var PLAIN = [[/DEM-derived area/g, 'area worked out from an elevation model'], [/area model-delineated/g, 'area taken from an earlier model'], [/area delineated here from the DEM/g, 'area worked out here from an elevation model'], [/1 m DEM/g, 'detailed elevation model'], [/no DEM/g, 'no elevation model'], [/or DEM/g, 'or elevation model'], [/\bDEM\b/g, 'digital elevation model (DEM)'], [/SWAT boundary, 64 subbasins, streams/g, 'an earlier model set-up with boundary, sub-areas, streams'], [/a rating review before calibration/g, 'its gauge checked first'],
+    [/flow-concentration relation/g, 'concentration–discharge relation'], [/flow-weighted concentrations hold, loads carry the flow uncertainty/g, 'flow-weighted mean concentrations hold; annual loads carry the flow uncertainty'], [/load years/g, 'years with enough samples'], [/water years/g, 'years'], [/\(km2\)|km2/g, 'km²'], [/storm-sampler/g, 'storm-sampler'], [/the 2021 step/g, 'the 2021 change at the gauge'], [/a step in December 2021/g, 'a change at the gauge in December 2021'], [/before the step/g, 'before that change'], [/contributing area/g, 'contributing drainage area'], [/provisional/g, 'provisional (not yet final)']];
   function plain(s) { PLAIN.forEach(function (p) { s = s.replace(p[0], p[1]); }); return s.charAt(0).toUpperCase() + s.slice(1); }
   function question(a) { return QUESTION[a] || a; }
 
@@ -134,8 +142,8 @@
       info.appendChild(el('h3', { text: w.name }));
       info.appendChild(el('p', { text: w.summary }));
       if (w.stats) {
-        var rows = [['Land draining to the gauge', w.area_gauge ? fmt(w.area_gauge, 1) + ' km²' : 'not yet mapped'], ['Flow one day after a storm peak', fmt(w.stats.after24) + '% of the peak']];
-        if (w.has_chem) rows.push(['Phosphorus strength', fmt(w.stats.tp_strength, 2) + ' mg/L (' + fmt(w.stats.tp_strength / D.objectives.tp, 0) + ' times the objective)'], ['Nitrate strength', fmt(w.stats.nitrate_strength, 1) + ' mg N/L']);
+        var rows = [['Contributing drainage area', w.area_gauge ? fmt(w.area_gauge, 1) + ' km²' : 'not yet mapped'], ['Flow 24 hours after the storm peak', fmt(w.stats.after24) + '% of the peak']];
+        if (w.has_chem) rows.push(['Total phosphorus, FWMC', fmt(w.stats.tp_strength, 2) + ' mg/L (' + fmt(w.stats.tp_strength / D.objectives.tp, 0) + ' times the objective)'], ['Nitrate, FWMC', fmt(w.stats.nitrate_strength, 1) + ' mg N/L']);
         info.appendChild(el('table', { class: 'data' }, el('tbody', {}, rows.map(function (r) { return el('tr', {}, el('td', { text: r[0] }), el('td', { class: 'num', text: r[1] })); }))));
       }
       info.appendChild(el('p', { style: 'margin-top:14px' }, el('a', { class: 'btn plain', href: 'watersheds.html#' + w.id, text: 'Open the ' + short(w.name) + ' page →' })));
@@ -193,9 +201,9 @@
       tiles.appendChild(stat(fmt(s.nov_apr) + '%', 'of the water leaves November to April', 'Winter and spring carry most of the water.'));
       if (w.has_chem) {
         tiles.appendChild(stat(fmt(w.samples), 'water samples at the gauge', fmt(s.storm_sampler_share) + '% taken automatically during storms.'));
-        tiles.appendChild(stat(fmt(s.tp_strength, 2) + ' mg/L', 'Phosphorus strength', 'About ' + fmt(s.tp_strength / D.objectives.tp, 0) + ' times the Ontario objective of 0.03 mg/L.', true));
-        tiles.appendChild(stat(fmt(s.nitrate_strength, 1) + ' mg N/L', 'Nitrate strength', 'About ' + fmt(s.nitrate_strength / D.objectives.nitrate, 1) + ' times the federal guideline of 3 mg N/L.', true));
-        tiles.appendChild(stat(fmt(s.tp_top10) + '%', 'of phosphorus leaves in the wettest tenth of the time', 'The five biggest storms of a year carry about ' + fmt(s.top5_storms) + '%.'));
+        tiles.appendChild(stat(fmt(s.tp_strength, 2) + ' mg/L', 'total phosphorus, flow-weighted mean concentration', 'About ' + fmt(s.tp_strength / D.objectives.tp, 0) + ' times the Ontario objective of 0.03 mg/L.', true));
+        tiles.appendChild(stat(fmt(s.nitrate_strength, 1) + ' mg N/L', 'nitrate, flow-weighted mean concentration', 'About ' + fmt(s.nitrate_strength / D.objectives.nitrate, 1) + ' times the federal guideline of 3 mg N/L.', true));
+        tiles.appendChild(stat(fmt(s.tp_top10) + '%', 'of the phosphorus load is delivered in the highest 10% of flows', 'The five biggest storms of a year carry about ' + fmt(s.top5_storms) + '%.'));
       }
       out.appendChild(tiles);
       /* hydrological signature panel, filled by assets/explore.js */
@@ -232,19 +240,19 @@
       /* phosphorus by year */
       if (w.has_chem) {
         var view = 'load', lc = el('div', { class: 'controls' }), tk2 = el('p', { class: 'takeaway' }), nb = el('div');
-        var b1 = el('button', { class: 'pill', 'aria-pressed': 'true', text: 'Amount carried (load)', on: { click: function () { view = 'load'; drawLoad(); } } }), b2 = el('button', { class: 'pill', 'aria-pressed': 'false', text: 'Strength of the water', on: { click: function () { view = 'strength'; drawLoad(); } } }); lc.appendChild(b1); lc.appendChild(b2);
+        var b1 = el('button', { class: 'pill', 'aria-pressed': 'true', text: 'Annual load', on: { click: function () { view = 'load'; drawLoad(); } } }), b2 = el('button', { class: 'pill', 'aria-pressed': 'false', text: 'Flow-weighted mean concentration', on: { click: function () { view = 'strength'; drawLoad(); } } }); lc.appendChild(b1); lc.appendChild(b2);
         out.appendChild(el('div', { style: 'margin-top:20px' }, fig('Phosphorus, year by year', 'Years run from October to September. A year is shown only when it has enough samples and a near-complete flow record.', el('div', {}, lc, el('div', { class: 'chart-box' }, el('canvas', { id: 'c-load', role: 'img', 'aria-label': 'Phosphorus by year at ' + w.name })), tk2, nb))));
         var drawLoad = function () {
           b1.setAttribute('aria-pressed', view === 'load' ? 'true' : 'false'); b2.setAttribute('aria-pressed', view === 'strength' ? 'true' : 'false');
           var L = w.loads, yrs = L.map(function (r) { return r.year; });
           if (view === 'load') {
             chart('c-load', { data: { labels: yrs, datasets: [{ type: 'bar', label: 'Dissolved phosphorus (kg)', data: L.map(function (r) { return r.dp; }), backgroundColor: w.color, stack: 'p', yAxisID: 'y', order: 2 }, { type: 'bar', label: 'Other phosphorus, mostly attached to soil (kg)', data: L.map(function (r) { return r.dp === null ? r.tp : r.tp - r.dp; }), backgroundColor: rgba(w.color, 0.45), stack: 'p', yAxisID: 'y', order: 2 }, { type: 'line', label: 'Water passing the gauge (million m³)', data: L.map(function (r) { return r.water; }), borderColor: '#1f2a30', backgroundColor: '#1f2a30', borderWidth: 2, pointRadius: 3, yAxisID: 'y2', order: 1 }] }, options: { interaction: { mode: 'index', intersect: false }, scales: { x: axis('Year (October to September)', { stacked: true }), y: axis('Phosphorus carried (kg)', { stacked: true, beginAtZero: true }), y2: axis('Water (million m³)', { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } }) }, plugins: { legend: { position: 'bottom' } } } });
-            tk2.innerHTML = '<strong>What it shows.</strong> The bars rise and fall with the black line: a wet year carries a lot of phosphorus and a dry year little, whatever happens on the land. That is why the amount carried says more about the weather than about management.' + (w.id === 'gully' ? ' Amounts before 2022 are probably too high because of the gauge issue described below.' : '') + (L.some(function (r) { return r.dp === null; }) ? ' Years with a single pale bar have no usable dissolved-phosphorus results.' : '');
+            tk2.innerHTML = '<strong>What it shows.</strong> The bars rise and fall with the black line: a wet year carries a lot of phosphorus and a dry year little, whatever happens on the land. That is why the annual load says more about the weather than about management.' + (w.id === 'gully' ? ' Amounts before 2022 are probably too high because of the gauge issue described below.' : '') + (L.some(function (r) { return r.dp === null; }) ? ' Years with a single pale bar have no usable dissolved-phosphorus results.' : '');
           } else {
-            chart('c-load', { type: 'line', data: { labels: yrs, datasets: [{ label: 'Phosphorus strength (mg/L)', data: L.map(function (r) { return r.strength; }), borderColor: w.color, backgroundColor: w.color, borderWidth: 3, pointRadius: 4, tension: 0.2 }, { label: 'Ontario objective (0.03 mg/L)', data: yrs.map(function () { return D.objectives.tp; }), borderColor: '#b22222', borderDash: [6, 5], borderWidth: 2, pointRadius: 0 }] }, options: { scales: { x: axis('Year (October to September)'), y: axis('Total phosphorus, average strength (mg/L)', { beginAtZero: true }) }, plugins: { legend: { position: 'bottom' } } } });
-            tk2.innerHTML = '<strong>What it shows.</strong> Strength is the amount carried divided by the water: the average concentration of all the water that passed. It removes most of the wet-year, dry-year effect, so it is the fairer way to compare years. A falling line would be good news.';
+            chart('c-load', { type: 'line', data: { labels: yrs, datasets: [{ label: 'Total phosphorus, flow-weighted mean concentration (mg/L)', data: L.map(function (r) { return r.strength; }), borderColor: w.color, backgroundColor: w.color, borderWidth: 3, pointRadius: 4, tension: 0.2 }, { label: 'Ontario objective (0.03 mg/L)', data: yrs.map(function () { return D.objectives.tp; }), borderColor: '#b22222', borderDash: [6, 5], borderWidth: 2, pointRadius: 0 }] }, options: { scales: { x: axis('Year (October to September)'), y: axis('Total phosphorus, flow-weighted mean concentration (mg/L)', { beginAtZero: true }) }, plugins: { legend: { position: 'bottom' } } } });
+            tk2.innerHTML = '<strong>What it shows.</strong> The flow-weighted mean concentration is the annual load divided by the annual water volume: the average concentration of all the water that passed. It removes most of the wet-year, dry-year effect, so it is the fairer basis for comparing years. A falling line would be good news.';
           }
-          numbers(nb, ['Year', 'Total phosphorus (kg)', 'Dissolved phosphorus (kg)', 'Water (million m³)', 'Strength (mg/L)'], L.map(function (r) { return [r.year, fmt(r.tp), r.dp === null ? '–' : fmt(r.dp), fmt(r.water, 2), fmt(r.strength, 3)]; }));
+          numbers(nb, ['Year', 'Total phosphorus (kg)', 'Dissolved phosphorus (kg)', 'Water (million m³)', 'Flow-weighted mean concentration (mg/L)'], L.map(function (r) { return [r.year, fmt(r.tp), r.dp === null ? '–' : fmt(r.dp), fmt(r.water, 2), fmt(r.strength, 3)]; }));
         };
         drawLoad();
       }
@@ -264,15 +272,15 @@
   /* ---------- compare ---------- */
   function compare() {
     var METRICS = [
-      ['after24', 'Speed: flow left one day after a storm peak', '% of peak', 0, 'A low number means a flashy stream that rises and falls within hours. A high number means a slow, steady one.', 'flow'],
-      ['nov_apr', 'Share of the water leaving November to April', '%', 0, 'Winter and spring carry most of the water everywhere, because in summer crops and soil take up most of the rain.', 'flow'],
-      ['tp_strength', 'Phosphorus strength', 'mg/L', 2, 'The average concentration of phosphorus in all the water that passed. The Ontario objective for streams is 0.03 mg/L.', 'chem'],
-      ['dp_strength', 'Dissolved phosphorus strength', 'mg/L', 3, 'Dissolved phosphorus is the part algae can use straight away. It does not settle out with soil.', 'chem'],
-      ['nitrate_strength', 'Nitrate strength', 'mg N/L', 1, 'Nitrate moves with water through soil and tile drains. The federal guideline to protect aquatic life is 3 mg N/L.', 'chem'],
-      ['sediment_strength', 'Sediment strength (soil in the water)', 'mg/L', 0, 'How much soil the water carries on average.', 'chem'],
-      ['tp_top10', 'Phosphorus carried in the wettest tenth of the time', '%', 0, 'A high number means phosphorus leaves in a few big storms. This is true everywhere, most of all in the flashy streams.', 'chem'],
-      ['dissolved_share', 'Share of the phosphorus that is dissolved', '%', 0, 'Settling does not remove the dissolved fraction, so berms and grassed waterways act mainly on the particulate part; reducing the volume of runoff reaches some of the rest.', 'chem'],
-      ['tp_over', 'Samples above the phosphorus objective', '%', 0, 'Share of water samples above 0.03 mg/L. Most samples are storm samples.', 'chem']];
+      ['after24', 'Recession: flow remaining 24 hours after the storm peak', '% of peak', 0, 'A low number means a flashy stream that rises and falls within hours. A high number means a slow, steady one.', 'flow'],
+      ['nov_apr', 'Non-growing-season runoff (November to April)', '% of annual', 0, 'Winter and spring carry most of the water everywhere, because in summer crops and soil take up most of the rain.', 'flow'],
+      ['tp_strength', 'Total phosphorus, flow-weighted mean concentration', 'mg/L', 2, 'The average concentration of phosphorus in all the water that passed. The Ontario objective for streams is 0.03 mg/L.', 'chem'],
+      ['dp_strength', 'Soluble reactive phosphorus, flow-weighted mean concentration', 'mg/L', 3, 'Dissolved phosphorus is the part algae can use straight away. It does not settle out with soil.', 'chem'],
+      ['nitrate_strength', 'Nitrate, flow-weighted mean concentration', 'mg N/L', 1, 'Nitrate moves with water through soil and tile drains. The federal guideline to protect aquatic life is 3 mg N/L.', 'chem'],
+      ['sediment_strength', 'Total suspended solids, flow-weighted mean concentration', 'mg/L', 0, 'The average concentration of suspended sediment in all the water that passed.', 'chem'],
+      ['tp_top10', 'Total phosphorus load delivered in the highest 10% of flows', '%', 0, 'A high number means phosphorus leaves in a few big storms. This is true everywhere, most of all in the flashy streams.', 'chem'],
+      ['dissolved_share', 'Dissolved fraction of total phosphorus', '%', 0, 'Settling does not remove the dissolved fraction, so berms and grassed waterways act mainly on the particulate part; reducing the volume of runoff reaches some of the rest.', 'chem'],
+      ['tp_over', 'Exceedance frequency, total phosphorus objective', '%', 0, 'The share of samples above 0.03 mg/L. Most are storm samples, so this describes storm water rather than an average day.', 'chem']];
     var selM = $('#metric'); METRICS.forEach(function (m, i) { selM.appendChild(el('option', { value: i, text: m[1] })); });
     function drawMetric() {
       var m = METRICS[+selM.value], list = (m[5] === 'flow' ? flowWs() : chemWs()).slice().sort(function (a, b) { return a.stats[m[0]] - b.stats[m[0]]; });
@@ -384,8 +392,8 @@
     });
     /* support matrix */
     var W = shownWs().filter(function (w) { return w.support; }), an = W[0].support.map(function (s) { return s.analysis; }), mt = $('#matrix'), basis = $('#basis');
-    mt.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'What we would like to work out' }), W.map(function (w) { return el('th', { text: short(w.name) }); }))));
-    var body = el('tbody'); an.forEach(function (a, i) { var qa = question(a); body.appendChild(el('tr', {}, el('th', { class: 'an', scope: 'row', text: qa }), W.map(function (w) { var s = w.support[i], st = STATUS[s.status]; return el('td', {}, el('button', { 'aria-label': qa + ', ' + w.name + ': ' + st[1], on: { click: function () { basis.innerHTML = ''; basis.appendChild(el('strong', { text: w.name + ' – ' + qa.charAt(0).toLowerCase() + qa.slice(1) + ': ' })); basis.appendChild(el('span', { class: 'chip ' + st[0], text: st[1] })); basis.appendChild(el('p', { style: 'margin:8px 0 0', text: plain(s.basis) + '.' })); } } }, el('span', { class: 'chip ' + st[0], text: st[1] }))); }))); });
+    mt.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Analysis' }), W.map(function (w) { return el('th', { text: short(w.name) }); }))));
+    var body = el('tbody'); an.forEach(function (a, i) { var qa = question(a); body.appendChild(el('tr', {}, el('th', { class: 'an', scope: 'row' }, el('strong', { text: a }), el('br'), el('span', { class: 'muted small', text: qa })), W.map(function (w) { var s = w.support[i], st = STATUS[s.status]; return el('td', {}, el('button', { 'aria-label': qa + ', ' + w.name + ': ' + st[1], on: { click: function () { basis.innerHTML = ''; basis.appendChild(el('strong', { text: w.name + ' – ' + qa.charAt(0).toLowerCase() + qa.slice(1) + ': ' })); basis.appendChild(el('span', { class: 'chip ' + st[0], text: st[1] })); basis.appendChild(el('p', { style: 'margin:8px 0 0', text: plain(s.basis) + '.' })); } } }, el('span', { class: 'chip ' + st[0], text: st[1] }))); }))); });
     mt.appendChild(body);
   }
 

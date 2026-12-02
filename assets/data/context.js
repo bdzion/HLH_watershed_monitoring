@@ -22,14 +22,14 @@ window.HLH_CONTEXT = {
     initiative: {
       name: 'Healthy Lake Huron: Clean Water, Clean Beaches',
       scope: "A partnership of federal and provincial ministries, local government, public health units, conservation authorities, First Nations and Métis communities, landowners and community groups, working on Lake Huron's southeast shore. It grew out of the Lake Huron Southeast Shores Initiative and has reported annually since 2008. Five priority watersheds were identified for concentrated work.",
-      driver: 'The concern on this shoreline is nearshore water quality: nuisance algae, including Cladophora, and bacteria that close beaches. That is a different problem from the open-water, whole-lake phosphorus problem in Lake Erie, and it is driven by what arrives at the shore from nearby tributaries.',
+      driver: 'The concern on this shoreline is nearshore water quality: nuisance algae, including Cladophora, and bacteria that close beaches. That is a different problem from the open-water, whole-lake phosphorus problem in Lake Erie, and it is driven by what arrives at the shore from nearby tributaries. The streams themselves are also habitat: Gully Creek supports one of the few Canadian populations of redside dace, an endangered species, in an area unaffected by the urbanization that caused losses elsewhere in its range.',
       standing: 'The campaign is named in Annex 5 (Lakewide Management) of the Canada-Ontario Agreement on Great Lakes Water Quality and Ecosystem Health as one of the initiatives through which action for Lake Huron is taken.',
       status: 'established'
     },
     target_gap: {
       heading: 'There is no numeric phosphorus reduction target for these watersheds',
       body: 'Under the Canada-Ontario Agreement, numeric phosphorus load reduction targets have been established for Lake Erie. No equivalent numeric load target has been set for the Lake Huron southeast shore tributaries monitored here. In practice this means progress on these streams cannot be reported as a share of a reduction target, the way Lake Erie work can be. Until partners agree a target or a reference condition, the honest reporting unit is the direction and size of change against what the monitoring record can actually detect.',
-      consequence: 'This is why the detectability work on the "Is it improving?" page matters so much here. Without a target, the only defensible yardstick is the smallest change the record could reveal.',
+      consequence: 'This is why the detectability work on the Trends and patterns page matters so much here. Without a target, the only defensible yardstick is the smallest change the record could reveal.',
       status: 'established'
     },
     benchmarks: [
@@ -71,8 +71,9 @@ window.HLH_CONTEXT = {
       lead: 'Start with what can be concluded, what cannot yet be concluded, and what the monitoring is worth.',
       steps: [
         ['index.html#short', 'Five findings', 'The short version, with the mechanism behind each one.'],
-        ['change.html', 'Is it improving?', 'Why no improvement is visible yet, and why that is not evidence of failure.'],
+        ['change.html', 'Trends and patterns', 'What the records show, and why a modest improvement would not yet be visible.'],
         ['pathways.html#levers', 'Practices and pathways', 'Which practices can and cannot act on what these streams are carrying.'],
+        ['knowledge.html', 'What it has made possible', 'The work built on this record, and what it settled.'],
         ['next.html#indicators', 'Indicators', 'What to ask for in future reporting.'],
         ['data.html#flags', 'Open questions', 'Three issues that must be settled before the numbers harden.']
       ]
@@ -97,70 +98,70 @@ window.HLH_CONTEXT = {
    * ------------------------------------------------------------------ */
   signatures: [
     {
-      key: 'area', label: 'Drainage area to the gauge', term: 'Contributing (drainage) area',
+      key: 'area', label: 'Contributing drainage area', term: 'Contributing (drainage) area',
       unit: 'km²', dp: 1, good: null,
       what: 'The land whose water passes the gauge.',
       why: 'Everything expressed per unit area depends on it. Where it is unmapped, export per hectare cannot be calculated and the watershed cannot be ranked against the others for investment.'
     },
     {
-      key: 'flashiness', label: 'Flashiness', term: 'Flashiness index',
-      unit: 'R-B index', dp: 2, good: 'low',
-      what: 'How much flow swings from one day to the next, relative to total flow. Calculated as the Richards-Baker flashiness index.',
+      key: 'flashiness', label: 'Richards–Baker flashiness index', term: 'Flashiness index',
+      unit: 'dimensionless', dp: 2, good: 'low',
+      what: 'The sum of day-to-day changes in flow divided by total flow: how much the stream swings from one day to the next. Higher means flashier.',
       why: 'A flashy stream delivers its load in short bursts. Flashiness sets the sampling design: the flashier the stream, the more completely a monthly bottle misses the load.',
       ref: 'baker2004'
     },
     {
-      key: 'slow_index', label: 'Slow-flow share', term: 'Slow-flow index (baseflow index)',
+      key: 'slow_index', label: 'Baseflow index', term: 'Slow-flow index (baseflow index)',
       unit: 'fraction', dp: 2, good: null,
-      what: 'The share of flow arriving between storms rather than during them.',
+      what: 'The fraction of total flow that arrives between storms rather than during them, separated from the hydrograph.',
       why: 'In tile-drained land this includes tile flow, so it is not a measure of groundwater alone. Read with flashiness, it says how quickly the catchment routes water; it cannot by itself separate the surface pathway from the tile pathway.'
     },
     {
       key: 'time_to_peak', label: 'Time to peak', term: 'Time to peak',
       unit: 'h', dp: 0, good: null,
-      what: 'Typical hours from the middle of the rainfall to the peak of the storm hydrograph.',
+      what: 'Hours from the centroid of rainfall to the peak of the storm hydrograph.',
       why: 'The warning time available, and the window in which a storm sampler has to be triggered and running.'
     },
     {
       key: 'half_time', label: 'Recession half-time', term: 'Recession half-time',
       unit: 'h', dp: 1, good: null,
-      what: 'Hours for flow to fall to half the peak after a storm.',
+      what: 'Hours for discharge to fall to half the peak on the falling limb of the hydrograph.',
       why: 'How long the stream holds elevated flow, and so how long the load keeps moving after the rain stops.'
     },
     {
-      key: 'after24', label: 'Flow left after 24 h', term: 'Peak-centred hydrograph',
+      key: 'after24', label: 'Discharge 24 h after peak', term: 'Peak-centred hydrograph',
       unit: '% of peak', dp: 0, good: null,
-      what: 'Flow one day after the storm peak, as a percentage of the peak.',
+      what: 'Discharge one day after the storm peak, as a percentage of the peak discharge.',
       why: 'The single plainest measure of whether a storm passes in hours or in days.'
     },
     {
-      key: 'storms_per_year', label: 'Storms a year', term: 'Hydrograph',
+      key: 'storms_per_year', label: 'Runoff events per year', term: 'Hydrograph',
       unit: 'events/y', dp: 0, good: null,
-      what: 'Number of separately identifiable storm events a year in the flow record.',
+      what: 'The number of separately identifiable storm hydrographs a year in the flow record.',
       why: 'Sets how many events a storm-sampling programme has to cover to represent the year.'
     },
     {
-      key: 'nov_apr', label: 'Water leaving Nov-Apr', term: 'Non-growing season',
-      unit: '%', dp: 0, good: null,
-      what: 'Share of the annual water volume leaving between November and April.',
+      key: 'nov_apr', label: 'Non-growing-season runoff', term: 'Non-growing season',
+      unit: '% of annual', dp: 0, good: null,
+      what: 'The share of the annual runoff volume leaving between November and April.',
       why: 'Export is concentrated in the non-growing season, when crops take up little water, evaporation is low and soils are wet or frozen. Practices and sampling that only operate in the growing season address the smaller half of the year.'
     },
     {
       key: 'runoff_share', label: 'Runoff ratio', term: 'Runoff ratio',
       unit: '%', dp: 0, good: null,
-      what: 'Stream flow as a share of rainfall over the year.',
+      what: 'Annual runoff depth as a percentage of annual precipitation.',
       why: 'A water-balance sanity check. In this region it should sit well under half; a value near or above one means the flow record, the rainfall record or the area is wrong.'
     },
     {
-      key: 'tp_top10', label: 'Phosphorus in the wettest 10% of the time', term: 'Load',
-      unit: '%', dp: 0, good: null,
-      what: 'Share of the total phosphorus load carried while flow is in its highest tenth.',
+      key: 'tp_top10', label: 'TP load in the highest 10% of flows', term: 'Load',
+      unit: '% of load', dp: 0, good: null,
+      what: 'The share of the annual total phosphorus load delivered while discharge is in its highest decile.',
       why: 'The event-dominance signal. It is the reason grab samples on calendar visits under-estimate the load, and the reason storm sampling is not a refinement but a requirement.'
     },
     {
-      key: 'dissolved_share', label: 'Dissolved share of phosphorus', term: 'Dissolved reactive phosphorus',
-      unit: '%', dp: 0, good: 'low',
-      what: 'Share of the total phosphorus that is dissolved rather than attached to particles.',
+      key: 'dissolved_share', label: 'Dissolved fraction of total phosphorus', term: 'Dissolved reactive phosphorus',
+      unit: '% of TP', dp: 0, good: 'low',
+      what: 'Soluble reactive phosphorus as a percentage of total phosphorus: the share not bound to particles.',
       why: 'The most management-relevant number on this page. Settling acts on the particulate fraction and does not remove the dissolved fraction from the water that passes through, though reducing runoff volume reduces the amount of it carried. It is the fraction algae can use immediately, and how much the practices here achieve on it has not been measured.'
     }
   ],
@@ -196,9 +197,10 @@ window.HLH_CONTEXT = {
       term: 'In-channel storage, bank erosion and remobilization', glossary_key: 'Bank erosion and remobilization',
       when: 'During high flows, and continuously in reaches with unstable banks.',
       carries: 'Sediment and particulate phosphorus entrained from banks and bed, and material deposited in earlier events and picked up again.',
-      evidence: 'This project has not separated channel sources from field sources. The within-watershed stations measure concentration, not flow, so they cannot be converted into contributions.',
-      evidence_status: 'open',
-      intercepted_by: 'Bank stabilization, channel and floodplain restoration, livestock exclusion.'
+      evidence: 'The monitoring here has not separated channel sources from field sources: the within-watershed stations measure concentration, not discharge, so they cannot be converted into contributions. Modelling has. SWAT modelling of Gully Creek attributed roughly half of the sediment reaching the outlet \u2014 about 1,313 of 2,537 tonnes a year \u2014 to channel erosion rather than to erosion on fields. If that holds, field practices alone have a ceiling.',
+      evidence_status: 'established',
+      evidence_ref: 'weg2018',
+      intercepted_by: 'Bank stabilization, channel and floodplain restoration, livestock exclusion \u2014 and, indirectly, anything that lowers peak discharge, including berms.'
     }
   ],
 
@@ -218,6 +220,18 @@ window.HLH_CONTEXT = {
       heading: 'Effects do not add up from field to outlet',
       body: 'A concentration measured at a field edge is not a load, and a load reduction at a field edge is not a load reduction at the stream mouth. Between the two lie the fraction of the watershed treated, the delivery of material along the pathway, and storage in ditches and the channel that releases later. The within-watershed figures on this site are concentration ratios on matched days; converting them into contributions requires flow measurement at those stations, which does not yet exist. Combining practices also does not add: an upland practice changes the water and load arriving at a downslope practice, so the pair delivers less than the sum of the two alone.',
       status: 'established'
+    },
+    {
+      heading: 'The area producing runoff is not the whole watershed, and it moves',
+      body: 'Runoff is generated by the parts of a landscape that are saturated at the time, and those parts expand and contract through a storm and through the year. In Gully Creek, flow measured at 16 stations during six storms showed exactly this, and a model tracked the contributing area through each event. The consequence for management is direct: a practice placed where water is not generated does little, and the same practice can look effective in April and useless in July. It is also why runoff responds more to how wet the ground already was than to how hard it rained.',
+      status: 'established',
+      ref: 'golmohammadi2017'
+    },
+    {
+      heading: 'Not all the sediment comes from fields',
+      body: 'Sediment reaching a gauge has two origins: soil washed off fields, and soil taken from the bed and banks of the channel on the way down. Modelling of Gully Creek split them and attributed about half of the annual load at the outlet to channel erosion. Gully erosion in concentrated flow paths was separately identified as a significant contributor in both Gully Creek and Garvey Glenn. A programme built only of field practices is therefore working on part of the problem, and practices that lower peak discharge may help more than their sediment-trapping alone would suggest.',
+      status: 'established',
+      ref: 'weg2018'
     },
     {
       heading: 'Legacy stores delay the response',
@@ -242,9 +256,9 @@ window.HLH_CONTEXT = {
       pathway: 'surface',
       acts_on: ['Sediment', 'Particulate phosphorus'],
       passes: ['Dissolved phosphorus', 'Nitrate'],
-      how: 'Ponds storm runoff in a field draw for a day or so and releases it slowly through a pipe, so particles settle.',
-      local: '31 berms are on record in Garvey Glenn. Those with a recorded size treat about 18% of the land above the gauge, perhaps 38% counting the rest.',
-      local_status: 'measured'
+      how: 'Ponds storm runoff in a field draw for a day or so and releases it slowly through a pipe. Particles settle, and the peak discharge reaching the channel is lowered \u2014 which modelling links to reduced channel erosion downstream, a second mechanism separate from settling.',
+      local: '31 berms are on record in Garvey Glenn. Those with a recorded size treat about 18% of the land above the gauge, perhaps 38% counting the rest. Modelling of Gully Creek found reductions in channel erosion of roughly 10\u201330% in downstream main channels from the lower peak discharges.',
+      local_status: 'measured and established'
     },
     {
       name: 'Grassed waterway',
@@ -302,11 +316,33 @@ window.HLH_CONTEXT = {
     }
   ],
 
+  /* Replacement wording for generated glossary entries whose definitions used the
+     site's earlier plain-language coinages. site_data.js is overwritten by the
+     analysis package, so these are applied at load time rather than edited there. */
+  glossary_overrides: {
+    'Flow-weighted mean concentration': 'The annual load divided by the annual water volume: the average concentration of all the water that passed, giving high flows their proper weight. Written FWMC. It is not the average of the samples, which would weight a quiet summer bottle the same as a storm peak.',
+    'Load': 'The total mass carried past a point over a period, usually kilograms per year: concentration multiplied by discharge, summed over time. Loads respond strongly to how wet the year was, so they describe what the lake received rather than how the land is being managed.'
+  },
+
   /* ------------------------------------------------------------------ *
    * 6. Glossary additions (merged with the generated glossary)
    * ------------------------------------------------------------------ */
   glossary_extra: [
     { term: 'Contributing area (unmapped)', meaning: 'Three of the six gauges here have no mapped drainage area. Without it, concentration and load can be reported but export per hectare cannot, so those watersheds cannot be ranked against the others for where to invest.' },
+    { term: 'Baseflow index', meaning: 'The fraction of total streamflow that arrives between storms rather than during them, separated from the hydrograph. In tile-drained land it includes tile flow, so it is not a measure of groundwater alone.' },
+    { term: 'Channel erosion', meaning: 'Soil detached from the bed and banks of the stream itself, rather than washed off a field. SWAT modelling of Gully Creek estimated that about half the sediment reaching the outlet comes from this source, which sets a ceiling on what field practices alone can achieve.' },
+    { term: 'Concentration\u2013discharge relation', meaning: 'How concentration changes as discharge rises and falls. Its slope says whether a constituent is mobilized by the event or diluted by it, and the loop it traces through a storm (hysteresis) points to how far the source sits from the channel.' },
+    { term: 'Discharge', meaning: 'The volume of water passing the gauge per unit time, usually in cubic metres per second. The site also calls this flow.' },
+    { term: 'Exceedance frequency', meaning: 'The share of samples above a stated value, such as a water quality objective. It depends on when the samples were taken: a storm-weighted programme will report a higher exceedance frequency than a calendar-based one on the same stream.' },
+    { term: 'Flow contributing area', meaning: 'The part of a watershed actually delivering runoff to the channel at a given moment. It expands as the ground wets up during a storm and shrinks between storms, so it is not the same as the mapped drainage area.' },
+    { term: 'Gully erosion', meaning: 'Erosion in concentrated flow paths deep enough to cut a visible channel across a field. Modelling of Gully Creek and Garvey Glenn identified it as a significant contributor to downstream sediment, distinct from sheet and rill erosion on the field surface.' },
+    { term: 'Percentile', meaning: 'A value below which a given share of the samples fall. The 10th percentile is exceeded by nine samples in ten, the median by five, the 90th percentile by one. Reporting all three shows the spread that a single average hides.' },
+    { term: 'Primary indicator', meaning: 'A direct measurement of environmental condition, such as streamflow, nutrient concentration or soil organic matter. Primary indicators say what is actually happening, but in water they can take many years to show a trend.' },
+    { term: 'Secondary indicator', meaning: 'An indirect measure, usually of implementation rather than outcome: hectares under a practice, the share of farms adopting it, vegetative cover, drainage intensity. Secondary indicators give annual feedback, but on their own they cannot show whether the water improved.' },
+    { term: 'Soluble reactive phosphorus (SRP)', meaning: 'The dissolved, immediately available form of phosphorus, measured on a filtered sample. Also reported as dissolved reactive phosphorus (DRP). It does not settle out, and it is the fraction algae can take up directly.' },
+    { term: 'Total suspended solids (TSS)', meaning: 'The mass of solid material carried in suspension, in milligrams per litre. Mostly soil particles here, together with the phosphorus attached to them.' },
+    { term: 'Variable source area', meaning: 'The idea that runoff is generated by the parts of a watershed that are saturated at the time, and that those parts move and change size through a storm and through the year. It is why the same rainfall produces very different runoff in April and in July.' },
+    { term: 'Water and sediment control basin (WASCoB)', meaning: 'An earth berm built across a field draw that ponds runoff and releases it slowly through a pipe. Besides settling sediment, it lowers the peak discharge reaching the channel, which modelling links to reduced channel erosion downstream.' },
     { term: 'Critical source area', meaning: 'The part of a watershed that supplies a disproportionate share of the load, because a source of nutrients coincides with a pathway that delivers it. Targeting these areas is more effective per dollar than treating land evenly.' },
     { term: 'Delivery ratio', meaning: 'The share of material leaving a field that actually reaches the watershed outlet. It is why a reduction measured at a field edge is larger than the reduction seen at the stream mouth.' },
     { term: 'Dual register', meaning: 'This site gives the everyday phrase first and the technical term beside it, so that readers can move between this site, the technical report and the wider literature without having to translate.' },
@@ -321,7 +357,7 @@ window.HLH_CONTEXT = {
     { term: 'Pathway', meaning: 'The route water and the material it carries take from the land to the stream: over the surface, through tile drains, through shallow groundwater, or from the channel itself. Which pathway dominates decides which practices can work.' },
     { term: 'Provincial Water Quality Objective (PWQO)', meaning: 'An Ontario objective for water quality. The interim objective used here is 0.03 mg/L of total phosphorus for rivers and streams, intended to protect against nuisance plant and algae growth. It is an objective, not an enforceable limit, and it was not written for storm-event samples.' },
     { term: 'Saturation-excess runoff', meaning: 'Runoff that happens because the soil is already full of water, rather than because rain is falling faster than it can soak in. It is the usual way runoff is generated on this landscape, and it means runoff depends on how wet the ground already was.' },
-    { term: 'Storm-event dominance', meaning: 'When most of the yearly load leaves in a small fraction of the time. Here the wettest tenth of the time carries 64% to 89% of the phosphorus, so a sampling programme that misses storms misses the load.' }
+    { term: 'Storm-event dominance', meaning: 'When most of the yearly load leaves in a small fraction of the time. Here the highest 10% of flows carry 64% to 89% of the phosphorus load, so a sampling programme that misses storms misses the load.' }
   ],
 
   /* ------------------------------------------------------------------ *
@@ -371,6 +407,32 @@ window.HLH_CONTEXT = {
       used_for: 'A comparable approach to testing practice scenarios with a watershed model in this region.'
     },
     {
+      id: 'weg2018', topic: 'Sediment sources and berm effects in Gully Creek',
+      text: 'Watershed Evaluation Group (2018). SWAT modelling and assessment of agricultural BMPs in the Gully Creek watershed. Research report to Ausable Bayfield Conservation Authority, the Ontario Soil and Crop Improvement Association and OMAFRA, 118 pp. University of Guelph.',
+      doi: null,
+      doi_note: 'A partner report; no DOI. Request it from the conservation authority or the Watershed Evaluation Group.',
+      used_for: 'The split of sediment at the Gully Creek outlet between field and channel sources, and the reduction in downstream channel erosion attributed to lower peak discharges from berms.'
+    },
+    {
+      id: 'golmohammadi2017', topic: 'Flow contributing areas',
+      text: 'Golmohammadi, G., Rudra, R., Dickinson, T., Goel, P., Veliz, M. (2017). Predicting the temporal variation of flow contributing areas using SWAT. Journal of Hydrology 547: 375-386.',
+      doi: '10.1016/j.jhydrol.2017.02.008',
+      used_for: 'That the area of a watershed actually producing runoff expands and contracts through a storm, demonstrated in Gully Creek with flow measured at 16 stations during six events.'
+    },
+    {
+      id: 'lockett2024', topic: 'Tile drainage and seasonal flow regime',
+      text: 'Lockett, B.R., Buttle, J.M., Leach, J.A., Liu, F., Sorichetti, R.J., Eimers, M.C. (2024). Agricultural intensification and urban expansion affect the seasonal flow regime in southern Ontario watersheds. Hydrological Processes 38(6): e15175.',
+      doi: '10.1002/hyp.15175',
+      used_for: 'That tile-drained watersheds have distinct flow regimes, and that intensifying drainage can increase stream flashiness in the non-growing season. Details transcribed from the Healthy Lake Huron indicators report rather than the original.'
+    },
+    {
+      id: 'osmond2012', topic: 'What practice adoption alone can hide',
+      text: 'Osmond, D.L., Meals, D.W., Sharpley, A.N., McFarland, M.L., Line, D.E. (2012). Lessons learned from the NIFA-CEAP: conservation practice implementation and adoption to protect water quality. NC State University, Raleigh, NC.',
+      doi: null,
+      doi_note: 'No DOI; details transcribed from the Healthy Lake Huron indicators report.',
+      used_for: 'The Rock Creek case, where conservation tillage reduced total phosphorus losses but contributed to an increase in dissolved phosphorus losses, and where adoption figures alone would have given the wrong answer.'
+    },
+    {
       id: 'moriasi2015', topic: 'Model performance criteria',
       text: 'Moriasi, D.N., Gitau, M.W., Pai, N., Daggupati, P. (2015). Hydrologic and water quality models: performance measures and evaluation criteria. Transactions of the ASABE 58(6): 1763-1785.',
       doi: '10.13031/trans.58.10715',
@@ -389,5 +451,92 @@ window.HLH_CONTEXT = {
       doi_note: 'DOI not confirmed in this build; verify before citing in print.',
       used_for: 'That freeze-thaw release of dissolved phosphorus from cover crops depends on species and frost exposure, and that in an Ontario field setting the released phosphorus was not reflected in runoff concentrations.'
     }
-  ]
+  ],
+
+  /* ------------------------------------------------------------------ *
+   * 8. What the monitoring record has made possible.
+   *    Every entry here is a published paper, thesis or partner report that
+   *    used these watersheds. Details were read from the documents themselves;
+   *    DOIs are given only where the document prints one.
+   * ------------------------------------------------------------------ */
+  publications: {
+    intro: 'A monitoring record is not an end in itself. Its value is what it lets other people work out. The flow, rainfall and water quality measured in these watersheds have been used to build and test watershed models, to locate the fields that contribute most, to cost conservation practices against the reductions they achieve, and to describe the ecology the streams support. The work below would not exist without the records, and the decisions it informs would otherwise rest on assumption.',
+    chain: [
+      ['Measure', 'Flow, rainfall and water quality at a gauge, and at tile outlets, field edges and berms within the watershed.'],
+      ['Calibrate', 'A watershed model is adjusted until it reproduces the measured record, then tested against years it has never seen.'],
+      ['Explain', 'The calibrated model separates what monitoring cannot: field versus channel sources, surface versus tile pathways, the area actually contributing runoff at a given moment.'],
+      ['Compare', 'Practice scenarios are run against a baseline and costed, so options can be ranked by reduction achieved per dollar rather than by reputation.'],
+      ['Target', 'Critical source areas are identified, so effort goes where a nutrient source meets a pathway that delivers it.']
+    ],
+    groups: [
+      {
+        name: 'Watershed modelling and practice evaluation',
+        note: 'These used the monitoring record to build models of the watersheds and to test what conservation practices achieve.',
+        items: [
+          { cite: 'Yang, W., Liu, Y., Simmons, J., Oginskyy, A., McKague, K. (2013). SWAT modelling of agricultural BMPs and analysis of BMP cost effectiveness in the Gully Creek watershed.', outlet: 'Research report to Ausable Bayfield Conservation Authority and the Ontario Ministry of Agriculture and Food', kind: 'report', watershed: 'Gully Creek', doi: null,
+            contribution: 'The first cost-effectiveness analysis for the watershed. It found that water and sediment control basins reduce the peak discharge reaching the channel, and through that reduce channel erosion downstream — a mechanism separate from settling sediment on the field.' },
+          { cite: 'Watershed Evaluation Group (2018). SWAT modelling and assessment of agricultural BMPs in the Gully Creek watershed. 118 pp.', outlet: 'Research report to Ausable Bayfield Conservation Authority, the Ontario Soil and Crop Improvement Association and OMAFRA, University of Guelph', kind: 'report', watershed: 'Gully Creek', doi: null,
+            contribution: 'Separated the sediment arriving at the outlet into its sources: of about 2,537 tonnes a year, roughly half was attributed to channel erosion rather than to erosion on fields. It also found that reductions in channel erosion of 10–30% in the main channels followed from the lower peak discharges that berms produce.' },
+          { cite: 'Watershed Evaluation Group (2023). Modelling report – Gully Creek.', outlet: 'ONFARM modelling report, University of Guelph', kind: 'report', watershed: 'Gully Creek', doi: null,
+            contribution: 'Built and calibrated an IMWEBs model of the watershed against flow, sediment, phosphorus and nitrogen at four monitoring sites, then used it to assess existing and additional practices with a cost–benefit and cost-effectiveness analysis.' },
+          { cite: 'Watershed Evaluation Group (2023). Modelling report – Garvey Glenn.', outlet: 'ONFARM modelling report, University of Guelph', kind: 'report', watershed: 'Garvey Glenn', doi: null,
+            contribution: 'The equivalent model for Garvey Glenn, using the dated inventory of berms and grassed waterways that makes this watershed the strongest site for testing what practices achieve.' },
+          { cite: 'Sharma, P.S. (2022). Evaluation of best management practices to reduce phosphorus and sediment loading in Gully Creek watershed using SWAT. MSc thesis.', outlet: 'Department of Bioresource Engineering, McGill University', kind: 'thesis', watershed: 'Gully Creek', doi: null,
+            contribution: 'An independent SWAT calibration of the watershed and assessment of practice options, reported against the standard Nash–Sutcliffe, PBIAS and R² criteria.' },
+          { cite: 'Talbot, M., McGuire, O., Olivier, C., Fleming, R. (2016). Parameterization and application of agricultural best management practices in a rural Ontario watershed using PCSWMM.', outlet: 'Journal of Water Management Modeling C400', kind: 'paper', watershed: 'Rural Ontario', doi: '10.14796/JWMM.C400',
+            contribution: 'Showed how practices can be represented in a hydraulic model where tile drains and ditches, rather than overland flow alone, carry the water — the situation in every watershed on this site.' }
+        ]
+      },
+      {
+        name: 'Hydrological and erosion processes',
+        note: 'These used the records to work out how water and sediment actually move through these landscapes.',
+        items: [
+          { cite: 'Golmohammadi, G., Rudra, R., Dickinson, T., Goel, P., Veliz, M. (2017). Predicting the temporal variation of flow contributing areas using SWAT.', outlet: 'Journal of Hydrology 547: 375–386', kind: 'paper', watershed: 'Gully Creek', doi: '10.1016/j.jhydrol.2017.02.008',
+            contribution: 'Used flow observed at 16 stations during six storms to show that the area of the watershed actually contributing runoff expands and contracts through an event. Runoff comes from the parts of the landscape that are saturated at the time, not uniformly from the mapped area — which is why the same rainfall gives very different runoff in April and July.' },
+          { cite: 'Shrestha, N.K., Rudra, R.P., Daggupati, P., Goel, P.K., Shukla, R. (2021). A comparative evaluation of the continuous and event-based modelling approaches for identifying critical source areas for sediment and phosphorus losses.', outlet: 'Journal of Environmental Management 277: 111427', kind: 'paper', watershed: 'Ontario', doi: '10.1016/j.jenvman.2020.111427',
+            contribution: 'Compared a continuous model (SWAT) with an event-based one (AGNPS) for locating critical source areas, and found that the choice of model and of threshold changes which fields are flagged. Targeting is not a single objective answer; it depends on method, and the method should be stated.' },
+          { cite: 'Allataifeh, N., Rudra, R., Daggupati, P., Goel, P., Prasher, S., Shukla, R. (2026). Spatiotemporal variability in the C-factor: validation and comparative evaluation of NDVI and RUSLE2 C-factor estimation approaches.', outlet: 'Hydrology 13: 125', kind: 'paper', watershed: 'Gully Creek', doi: '10.3390/hydrology13050125',
+            contribution: 'Tested whether satellite vegetation indices can stand in for field-based cover and management factors in erosion estimates. In Gully Creek the agreement was not close enough to rely on, which matters for anyone hoping to map erosion risk from imagery alone.' }
+        ]
+      },
+      {
+        name: 'Decision-support tools',
+        note: 'These turned the modelling into something partners can use without being modellers.',
+        items: [
+          { cite: 'Shao, H., Yang, W., Lindsay, J., Liu, Y., Yu, Z., Oginskyy, A. (2017). An open source GIS-based decision support system for watershed evaluation of best management practices.', outlet: 'Journal of the American Water Resources Association 53(3)', kind: 'paper', watershed: 'Gully Creek', doi: '10.1111/1752-1688.12521',
+            contribution: 'Built the WEBs system on the Gully Creek watershed, coupling a farm economic model, SWAT and an optimization model inside open-source GIS. It lets a user build practice scenarios and see cost, water quantity and water quality effects at field, subbasin and watershed scale, and find the best placement under a budget or a target.' }
+        ]
+      },
+      {
+        name: 'Ecology',
+        note: 'What the streams support, which is part of why their condition matters.',
+        items: [
+          { cite: 'Lamothe, K.A., Drake, D.A.R. (2025). Abundance estimates and habitat associations for two least-disturbed redside dace (Clinostomus elongatus) populations in tributaries of Lake Huron (Ontario, Canada).', outlet: 'Canadian Journal of Fisheries and Aquatic Sciences 82: 1–11', kind: 'paper', watershed: 'Gully Creek', doi: '10.1139/cjfas-2024-0304',
+            contribution: 'Gully Creek supports one of the few Canadian populations of redside dace, an endangered species, in an area unaffected by the urbanization that caused losses elsewhere in its range. Water quality and channel condition in these watersheds are therefore habitat questions as well as nutrient ones.' }
+        ]
+      },
+      {
+        name: 'Programme reporting and indicators',
+        note: 'How the monitoring itself is used and what should be measured alongside it.',
+        items: [
+          { cite: 'Van Esbroeck, C., Veliz, M. (2025). Water as an ecosystem indicator: recommendations for the Healthy Lake Huron initiative.', outlet: 'Healthy Lake Huron, March 2025', kind: 'report', watershed: 'All five', doi: null,
+            contribution: 'Sets out the distinction between primary indicators, which measure environmental condition directly, and secondary indicators, which measure implementation. It recommends maintaining and strengthening the monitoring network, and developing secondary indicators jointly with the agricultural sector so that farmers get annual feedback while the water record accumulates.' }
+        ]
+      }
+    ],
+    settled: [
+      'That export here is event-driven and cold-season weighted, and that a sampling programme built on calendar visits will under-estimate it.',
+      'That the area contributing runoff is variable, not fixed, so practices and targeting have to account for where water is actually generated.',
+      'That a substantial share of the sediment reaching the Gully Creek outlet is channel-derived, which limits what field practices alone can deliver.',
+      'That berms act on the channel as well as the field, by lowering peak discharge.',
+      'That practice scenarios can be costed and ranked, rather than argued about.'
+    ],
+    unsettled: [
+      'What the practices built so far have actually achieved at the outlet. No record here is long enough or precise enough to show an effect of the size expected.',
+      'How much of the load each within-watershed source contributes, which needs discharge measured at those stations and not only concentration.',
+      'Which critical source areas to prioritise, given that the answer depends on the model and threshold chosen.',
+      'Whether satellite-derived erosion mapping is reliable enough here to substitute for field data.'
+    ]
+  }
+
 };

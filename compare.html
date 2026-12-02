@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Compare the watersheds | Healthy Lake Huron watershed monitoring</title>
-<meta name="description" content="Compare the monitored watersheds side by side: hydrological signatures, what the water carries, how spread out the results are, seasonality, storm response and where the load comes from.">
+<meta name="description" content="Compare the monitored watersheds side by side: hydrological signatures, concentrations and loads, concentration distributions, runoff seasonality, storm hydrograph response and where the load comes from.">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-page="compare">
@@ -45,7 +45,7 @@
 
 <section class="block" id="measure">
   <div class="wrap">
-    <h2>Rank the streams on one measure</h2>
+    <h2>Cross-watershed comparison</h2>
     <p class="section-intro">Choose what to compare. The bars are sorted from lowest to highest, and where a guideline value applies it is named in the note underneath.</p>
     <figure class="figure" style="margin-top:14px">
       <div class="controls"><label for="metric">Compare the streams by</label><select id="metric"></select></div>
@@ -58,14 +58,14 @@
 
 <section class="block alt" id="distributions">
   <div class="wrap">
-    <h2>How spread out the results are</h2>
+    <h2>Concentration distributions</h2>
     <p class="section-intro">An average hides the thing that matters most in these streams. The same water quality measure can vary a hundredfold between a quiet day and a storm peak, and it is the storm end of that range that carries the <span class="term" data-term="Load">load</span>. This is the distribution of every usable sample at each gauge.</p>
     <figure class="figure" style="margin-top:14px">
       <div class="controls"><label for="dist-measure">Show</label><select id="dist-measure"></select></div>
       <div id="dist-box"></div>
     </figure>
     <div class="grid c2" style="margin-top:20px">
-      <div class="card"><h3>Why this is the key figure for sampling design</h3><p>If the highest tenth of samples is many times the middle one, then when you sample decides what you find. A programme of monthly visits will mostly record the left-hand end of these bars and will under-estimate the yearly load, often badly. That is not a small correction; it is the difference between measuring the stream and measuring the calendar.</p></div>
+      <div class="card"><h3>Why this is the key figure for sampling design</h3><p>If the 90th percentile is many times the median, then when you sample decides what you find. A programme of monthly visits will mostly record the left-hand end of these bars and will under-estimate the yearly load, often badly. That is not a small correction; it is the difference between measuring the stream and measuring the calendar.</p></div>
       <div class="card"><h3>Why it also matters for guidelines</h3><p>The share of samples above an objective depends on which samples were taken. Because <span data-fill="stormShare">&ndash;</span> of the samples here were collected automatically during storms, the exceedance shares on this site describe storm water, not an average day. They are a fair description of what leaves the watershed and an unfair description of typical stream condition. Both readings are legitimate; they answer different questions.</p></div>
     </div>
   </div>
@@ -73,7 +73,7 @@
 
 <section class="block" id="seasonality">
   <div class="wrap">
-    <h2>When the water leaves</h2>
+    <h2>Runoff seasonality</h2>
     <p class="section-intro">Export in this region is a cold-season phenomenon. The month-by-month pattern is the single most important context for any practice or any sampling plan, because it says when there is something to intercept.</p>
     <div id="season-box" style="margin-top:14px"></div>
     <p class="section-intro" style="margin-top:20px">The same rainfall produces more runoff in the cold season. At Garvey Glenn about <strong data-fill="coldRunoff">&ndash;</strong> of storm rainfall runs off quickly from November to April, against <strong data-fill="warmRunoff">&ndash;</strong> from May to October, when crops are transpiring and soils have room to absorb it. This is <span class="term" data-term="Saturation-excess runoff">saturation-excess</span> behaviour: how much runs off depends on how wet the ground already was, more than on how hard it rained.</p>
@@ -82,7 +82,7 @@
 
 <section class="block alt" id="response">
   <div class="wrap">
-    <h2>How fast each stream responds to rain</h2>
+    <h2>Storm hydrograph response</h2>
     <p class="section-intro">Every storm in each record was lined up at its peak and scaled so the peak equals 100% &mdash; a <span class="term" data-term="Peak-centred hydrograph">peak-centred hydrograph</span>. The line shows the typical storm at each gauge, from one day before the peak to three days after. Select a name in the legend to hide or show a stream.</p>
     <figure class="figure" style="margin-top:14px">
       <div class="controls"><button class="pill" id="shape-all" aria-pressed="true" type="button">All storms</button><button class="pill" id="shape-top" aria-pressed="false" type="button">The ten largest storms</button></div>
@@ -103,11 +103,11 @@
 
 <section class="block" id="spring">
   <div class="wrap">
-    <h2>Strength of the water in spring and summer</h2>
-    <p class="section-intro">The <span class="term" data-term="Flow-weighted mean concentration">average strength of the water</span> from March to July each year. This is the season that matters most for algae growth in the nearshore, and strength is the fairest single number for comparing one year with another because it removes most of the wet-year, dry-year effect.</p>
+    <h2>Spring and summer concentrations</h2>
+    <p class="section-intro">The <span class="term" data-term="Flow-weighted mean concentration">flow-weighted mean concentration</span> for March to July each year. This is the season that matters most for algae growth in the nearshore, and strength is the fairest single number for comparing one year with another because it removes most of the wet-year, dry-year effect.</p>
     <figure class="figure" style="margin-top:14px">
       <div class="controls"><label for="spring-measure">Show</label><select id="spring-measure"></select></div>
-      <div class="chart-box tall"><canvas id="c-spring" role="img" aria-label="March to July strength by year for each stream"></canvas></div>
+      <div class="chart-box tall"><canvas id="c-spring" role="img" aria-label="March to July flow-weighted mean concentration by year for each stream"></canvas></div>
       <p class="takeaway"><strong>What it shows.</strong> Tricks Creek is steady near <span data-fill="tricksTp">&ndash;</span> mg/L of phosphorus. No stream is clearly falling. Gully Creek is the most variable, and its values after 2021 rest on a different flow basis (see <a href="data.html#flags">The data</a>). A flat line is not evidence that nothing is working: see <a href="change.html">how large a change would have to be before this record could show it</a>.</p>
     </figure>
   </div>

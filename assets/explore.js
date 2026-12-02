@@ -181,7 +181,7 @@
       var defs = U.el('div', { class: 'grid c2', style: 'margin-top:18px' });
       cols.forEach(function (c) {
         defs.appendChild(U.el('div', { class: 'card tint sigdef' },
-          U.el('h4', {}, c.label, ' ', U.el('span', { class: 'tech' }, '(', term(c.term), ')')),
+          U.el('h4', {}, term(c.label, c.term)),
           U.el('p', { class: 'small', text: c.what }),
           U.el('p', { class: 'small muted' }, U.el('strong', { text: 'Why it matters. ' }), c.why, c.ref ? U.el('span', {}, ' ', refLink(c.ref)) : null)));
       });
@@ -217,7 +217,7 @@
         var c = w.conc[k];
         var track = U.el('div', {
           class: 'dist-track', role: 'img',
-          'aria-label': w.name + ': middle value ' + U.fmt(c.median, dp) + ' ' + U.UNIT[k] + ', with 8 samples in 10 between ' + U.fmt(c.p10, dp) + ' and ' + U.fmt(c.p90, dp) + ', from ' + U.fmt(c.n) + ' samples'
+          'aria-label': w.name + ': median ' + U.fmt(c.median, dp) + ' ' + U.UNIT[k] + ', 10th to 90th percentile ' + U.fmt(c.p10, dp) + ' to ' + U.fmt(c.p90, dp) + ', from ' + U.fmt(c.n) + ' samples'
         });
         if (ref) track.appendChild(U.el('div', { class: 'dist-ref', style: 'left:' + pos(ref) + '%' }));
         track.appendChild(U.el('div', { class: 'dist-span', style: 'left:' + pos(c.p10) + '%;width:' + (pos(c.p90) - pos(c.p10)) + '%;background:' + U.rgba(w.color, 0.35) + ';border-color:' + U.rgba(w.color, 0.75) }));
@@ -238,7 +238,7 @@
         U.el('span', { text: U.fmt(lo, dp) }), U.el('span', { text: U.UNIT[k] + ', logarithmic scale' }), U.el('span', { text: U.fmt(hi, dp) })));
 
       var take = U.el('p', { class: 'takeaway' }, U.el('strong', { text: 'How to read it. ' }),
-        'The dot is the middle sample (the median); the bar covers 8 samples in 10, from the 10th to the 90th percentile. The scale is logarithmic because the range is wide. The gap between the dot and the right-hand end of each bar is the event signal: in these streams the highest concentrations are many times the typical one, which is what storm-driven ',
+        'The marker is the median; the bar spans the 10th to the 90th percentile, so it covers eight samples in ten. The scale is logarithmic because the range is wide. The distance from the median to the upper end of each bar is the event signal: concentrations at high discharge are many times those at low discharge, which is what storm-driven ',
         term('export', 'Load'), ' looks like.');
       if (ref) take.appendChild(U.el('span', {}, ' The dashed line is the ', k === 'TP' ? 'Ontario interim objective of 0.03 mg/L' : 'federal guideline of 3 mg N/L', '.'));
       take.appendChild(U.el('span', {}, ' Most samples here were taken during storms, so these distributions describe storm water more than an average day.'));
@@ -317,26 +317,26 @@
         ['Flow record', null, function (w) { return w.flow_record ? w.flow_record.replace('-', '–') : null; }],
         ['Complete years of flow', null, function (w) { return w.flow_years ? U.fmt(w.flow_years) : null; }],
         ['Water samples at the gauge', null, function (w) { return w.samples ? U.fmt(w.samples) : null; }],
-        ['Drainage area to the gauge', 'Contributing (drainage) area', function (w) { return w.area_gauge ? U.fmt(w.area_gauge, 1) + ' km²' : 'not mapped'; }]
+        ['Contributing drainage area', 'Contributing (drainage) area', function (w) { return w.area_gauge ? U.fmt(w.area_gauge, 1) + ' km²' : 'not mapped'; }]
       ]],
       ['How the stream behaves', [
-        ['Flashiness', 'Flashiness index', function (w) { return U.fmt(w.stats.flashiness, 2); }],
-        ['Slow-flow share', 'Slow-flow index (baseflow index)', function (w) { return U.fmt(w.stats.slow_index, 2); }],
+        ['Richards–Baker flashiness index', 'Flashiness index', function (w) { return U.fmt(w.stats.flashiness, 2); }],
+        ['Baseflow index', 'Slow-flow index (baseflow index)', function (w) { return U.fmt(w.stats.slow_index, 2); }],
         ['Time to peak', 'Time to peak', function (w) { return U.fmt(w.stats.time_to_peak) + ' h'; }],
         ['Recession half-time', 'Recession half-time', function (w) { return U.fmt(w.stats.half_time, 1) + ' h'; }],
-        ['Flow left 24 h after the peak', 'Peak-centred hydrograph', function (w) { return U.fmt(w.stats.after24) + '%'; }],
-        ['Water leaving November to April', 'Non-growing season', function (w) { return U.fmt(w.stats.nov_apr) + '%'; }]
+        ['Discharge 24 h after peak', 'Peak-centred hydrograph', function (w) { return U.fmt(w.stats.after24) + '%'; }],
+        ['Non-growing-season runoff', 'Non-growing season', function (w) { return U.fmt(w.stats.nov_apr) + '%'; }]
       ]],
       ['What the water carries', [
-        ['Total phosphorus, average strength', 'Flow-weighted mean concentration', chem(function (w) { return U.fmt(w.stats.tp_strength, 3) + ' mg/L'; })],
-        ['Dissolved share of phosphorus', 'Dissolved reactive phosphorus', chem(function (w) { return U.fmt(w.stats.dissolved_share) + '%'; })],
-        ['Nitrate, average strength', 'Nitrate', chem(function (w) { return U.fmt(w.stats.nitrate_strength, 1) + ' mg N/L'; })],
-        ['Sediment, average strength', 'Suspended sediment (total suspended solids)', chem(function (w) { return U.fmt(w.stats.sediment_strength) + ' mg/L'; })],
-        ['Phosphorus in the wettest tenth of the time', 'Load', chem(function (w) { return U.fmt(w.stats.tp_top10) + '%'; })],
-        ['Samples above the phosphorus objective', 'Provincial Water Quality Objective (PWQO)', chem(function (w) { return U.fmt(w.stats.tp_over) + '%'; })]
+        ['Total phosphorus, flow-weighted mean concentration', 'Flow-weighted mean concentration', chem(function (w) { return U.fmt(w.stats.tp_strength, 3) + ' mg/L'; })],
+        ['Dissolved fraction of total phosphorus', 'Dissolved reactive phosphorus', chem(function (w) { return U.fmt(w.stats.dissolved_share) + '%'; })],
+        ['Nitrate, flow-weighted mean concentration', 'Nitrate', chem(function (w) { return U.fmt(w.stats.nitrate_strength, 1) + ' mg N/L'; })],
+        ['Total suspended solids, flow-weighted mean concentration', 'Suspended sediment (total suspended solids)', chem(function (w) { return U.fmt(w.stats.sediment_strength) + ' mg/L'; })],
+        ['TP load in the highest 10% of flows', 'Load', chem(function (w) { return U.fmt(w.stats.tp_top10) + '%'; })],
+        ['Exceedance frequency, TP objective', 'Provincial Water Quality Objective (PWQO)', chem(function (w) { return U.fmt(w.stats.tp_over) + '%'; })]
       ]],
       ['What the record can show', [
-        ['Smallest detectable change in phosphorus', 'Minimum detectable change',
+        ['Minimum detectable change, total phosphorus', 'Minimum detectable change',
           function (w) { return (w.detect && w.detect.TP && w.detect.TP.strength !== null && w.detect.TP.strength !== undefined) ? U.fmt(w.detect.TP.strength) + '%' : null; }],
         ['Years used for that estimate', null, function (w) { return (w.detect && w.detect.TP) ? U.fmt(w.detect.TP.years) : null; }]
       ]]
@@ -426,7 +426,7 @@
       grid.appendChild(U.el('div', { class: 'sigcard' },
         U.el('span', { class: 'sc-val', text: v === null ? 'not mapped' : U.fmt(v, c.dp) }),
         U.el('span', { class: 'sc-unit', text: v === null ? '' : c.unit }),
-        U.el('span', { class: 'sc-lab' }, c.label, ' ', U.el('span', { class: 'tech' }, '(', term(c.term), ')')),
+        U.el('span', { class: 'sc-lab' }, term(c.label, c.term)),
         rank ? U.el('span', { class: 'sc-rank', text: 'Ranks ' + rank + ' of the five monitored streams' }) : null,
         U.el('span', { class: 'sc-why', text: c.what })));
     });
@@ -447,8 +447,8 @@
     /* concentration distribution for this stream, all four constituents */
     var tbl = U.el('table', { class: 'data' },
       U.el('thead', {}, U.el('tr', {},
-        U.el('th', { text: 'Measure' }), U.el('th', { class: 'num', text: 'Lowest tenth' }), U.el('th', { class: 'num', text: 'Middle (median)' }),
-        U.el('th', { class: 'num', text: 'Highest tenth' }), U.el('th', { class: 'num', text: 'Average strength' }), U.el('th', { class: 'num', text: 'Samples' }))),
+        U.el('th', { text: 'Constituent' }), U.el('th', { class: 'num', text: '10th percentile' }), U.el('th', { class: 'num', text: 'Median' }),
+        U.el('th', { class: 'num', text: '90th percentile' }), U.el('th', { class: 'num' }, term('FWMC', 'Flow-weighted mean concentration')), U.el('th', { class: 'num', text: 'Samples' }))),
       U.el('tbody', {}, Object.keys(U.MEASURE).filter(function (k) { return w.conc[k]; }).map(function (k) {
         var c = w.conc[k], dp = k === 'TSS' ? 1 : (k === 'NIT' ? 2 : 3);
         var fw = { TP: 'tp_strength', SRP: 'dp_strength', TSS: 'sediment_strength', NIT: 'nitrate_strength' }[k];
@@ -461,21 +461,21 @@
       })));
 
     host.appendChild(U.el('figure', { class: 'figure', style: 'margin-top:20px' },
-      U.el('h3', { text: 'How spread out the results are' }),
-      U.el('p', { class: 'how', text: 'The middle sample, the range that covers 8 samples in 10, and the average strength of all the water that passed. The last column is not an average of the samples: it weights every sample by the flow at the time it was taken.' }),
+      U.el('h3', {}, 'Concentration distribution'),
+      U.el('p', { class: 'how', text: 'Percentiles of the sampled concentrations, and the flow-weighted mean concentration (FWMC). The last column is not an average of the samples: every sample is weighted by the discharge at the time it was taken, so it describes all the water that passed rather than all the bottles that were filled.' }),
       U.el('div', { class: 'table-scroll' }, tbl),
       U.el('p', { class: 'takeaway' }, U.el('strong', { text: 'How to read it. ' }),
-        'The ', dual('average strength of the water', 'Flow-weighted mean concentration'),
-        ' is normally higher than the median sample. That gap is the storm signal: concentrations rise with flow, so the water that carries most of the volume is also the strongest water. Where the average strength is far above the median, a sampling programme built on calendar visits would have missed most of the ',
-        term('load'), '.')));
+        'The ', term('flow-weighted mean concentration', 'Flow-weighted mean concentration'),
+        ' is normally higher than the median sample. That gap is the storm signal: concentration rises with discharge, so the water carrying most of the volume is also the most concentrated. Where the FWMC sits far above the median, a programme of calendar-based ',
+        term('grab samples', 'Grab sample'), ' would have missed most of the ', term('load'), '.')));
 
     /* detectability on all three bases, not just the most favourable one */
     if (w.detect) {
       var dt = U.el('table', { class: 'data' },
         U.el('thead', {}, U.el('tr', {},
           U.el('th', { text: 'Measure' }),
-          U.el('th', { class: 'num', text: 'Average strength' }),
-          U.el('th', { class: 'num', text: 'Amount carried (load)' }),
+          U.el('th', { class: 'num', text: 'Flow-weighted mean concentration' }),
+          U.el('th', { class: 'num', text: 'Annual load' }),
           U.el('th', { class: 'num', text: 'Sample concentrations' }),
           U.el('th', { class: 'num', text: 'Years used' }))),
         U.el('tbody', {}, Object.keys(U.MEASURE).filter(function (k) { return w.detect[k]; }).map(function (k) {
@@ -492,7 +492,7 @@
         U.el('p', { class: 'how', text: 'A real, sustained change smaller than these figures would not stand out from the year-to-year scatter in this record. The three columns are three ways of measuring the same stream, and they do not agree.' }),
         U.el('div', { class: 'table-scroll' }, dt),
         U.el('p', { class: 'takeaway' }, U.el('strong', { text: 'Why three columns. ' }),
-          'The average strength of the water is the most sensitive basis, because dividing by the water removes most of the wet-year, dry-year swing. The amount carried is the least sensitive, because it carries the full weight of the weather. Reporting only the best of the three would overstate what this record can prove, so all three are shown. Any claim about improvement should name which basis it used.')));
+          'The flow-weighted mean concentration is the most sensitive basis, because dividing the annual load by the annual water volume removes most of the wet-year, dry-year swing. The annual load is the least sensitive, because it carries the full weight of the weather. Reporting only the best of the three would overstate what this record can prove, so all three are shown. Any claim about improvement should name which basis it used.')));
     }
     rendered();
   }
@@ -501,9 +501,9 @@
    * 6. Detectability by basis  (change.html #basis-table)
    * ================================================================== */
   function detectBasis(host) {
-    var BASIS = [['strength', 'Average strength of the water', 'Load divided by water volume. Removes most of the wet-year, dry-year swing, so it is the most sensitive basis and the fairest for comparing years.'],
-    ['load', 'Amount carried each year', 'Kilograms a year. Carries the full weight of the weather, so it is the least sensitive basis.'],
-    ['samples', 'Concentrations in individual samples', 'A trend fitted to the sample concentrations themselves.']];
+    var BASIS = [['strength', 'Flow-weighted mean concentration', 'Annual load divided by annual water volume. Removes most of the wet-year, dry-year swing, so it is the most sensitive basis and the fairest for comparing years.'],
+    ['load', 'Annual load', 'Kilograms a year. Carries the full weight of the weather, so it is the least sensitive basis.'],
+    ['samples', 'Sample concentrations', 'A trend fitted to the measured concentrations themselves, without weighting by discharge.']];
     var basis = 'strength', measure = 'TP';
 
     var ctl = U.el('div', { class: 'controls' });
@@ -707,7 +707,7 @@
     host.appendChild(U.el('div', { class: 'table-scroll' }, t));
     host.appendChild(U.el('p', { class: 'takeaway' }, U.el('strong', { text: 'What this table does not say. ' }),
       'It does not rank these practices, and it gives no reduction figures. Published effectiveness values for all of them vary widely with soil, slope, season, design and how much of a field drains to them, and none has been measured at the outlet of these watersheds. The column headed ',
-      U.el('em', { text: 'passes through' }), ' describes the mechanism: settling does not remove dissolved nutrients from the water that passes, though a practice that ponds and infiltrates runoff reduces the volume leaving and so reduces the amount carried with it. Read the table as a guide to which questions to ask of a practice, not as an estimate of what it will deliver.'));
+      U.el('em', { text: 'passes through' }), ' describes the mechanism: settling does not remove dissolved nutrients from the water that passes, though a practice that ponds and infiltrates runoff reduces the volume leaving and so reduces the load carried with it. Read the table as a guide to which questions to ask of a practice, not as an estimate of what it will deliver.'));
     rendered();
   }
 
@@ -804,12 +804,64 @@
   }
 
   /* ================================================================== *
+   * 9b. What the monitoring has made possible  (knowledge.html)
+   * ================================================================== */
+  function knowledgeChain(host) {
+    if (!host) return;
+    host.innerHTML = '';
+    var grid = U.el('ol', { class: 'chain' });
+    CTX.publications.chain.forEach(function (c) {
+      grid.appendChild(U.el('li', {}, U.el('h3', { text: c[0] }), U.el('p', { class: 'small', text: c[1] })));
+    });
+    host.appendChild(grid);
+    rendered();
+  }
+
+  function knowledgeList(host) {
+    if (!host) return;
+    host.innerHTML = '';
+    var KIND = { paper: ['Peer-reviewed paper', 'k-paper'], report: ['Partner report', 'k-report'], thesis: ['Graduate thesis', 'k-thesis'] };
+    CTX.publications.groups.forEach(function (g) {
+      var sec = U.el('div', { class: 'pubgroup' },
+        U.el('h3', { text: g.name }),
+        U.el('p', { class: 'muted small', text: g.note }));
+      var list = U.el('ol', { class: 'publist' });
+      g.items.forEach(function (it) {
+        var k = KIND[it.kind] || ['', ''];
+        list.appendChild(U.el('li', { class: 'pubitem' },
+          U.el('p', { class: 'pubmeta' },
+            U.el('span', { class: 'chip ' + k[1], text: k[0] }),
+            U.el('span', { class: 'pubws', text: it.watershed })),
+          U.el('p', { class: 'pubcite', text: it.cite }),
+          U.el('p', { class: 'puboutlet small muted' }, it.outlet,
+            it.doi ? U.el('span', {}, ' · ', U.el('a', { href: 'https://doi.org/' + it.doi, rel: 'noopener', text: 'doi.org/' + it.doi })) : null),
+          U.el('p', { class: 'small', style: 'margin:8px 0 0' }, U.el('strong', { text: 'What it contributed. ' }), it.contribution)));
+      });
+      sec.appendChild(list);
+      host.appendChild(sec);
+    });
+    rendered();
+  }
+
+  function knowledgeBalance(host) {
+    if (!host) return;
+    var P = CTX.publications;
+    host.innerHTML = '';
+    host.appendChild(U.el('div', { class: 'grid c2' },
+      U.el('div', { class: 'card' }, U.el('h3', { text: 'What this body of work has settled' }),
+        U.el('ul', { class: 'clean' }, P.settled.map(function (x) { return U.el('li', { text: x }); }))),
+      U.el('div', { class: 'card tint' }, U.el('h3', { text: 'What it has not' }),
+        U.el('ul', { class: 'clean' }, P.unsettled.map(function (x) { return U.el('li', { text: x }); })))));
+    rendered();
+  }
+
+  /* ================================================================== *
    * 10a. How the feasibility ratings fall overall  (data.html)
    * ================================================================== */
   function supportCounts(host) {
     if (!host || !D.support_counts) return;
-    var ORDER = [['fully supported', 'full', 'Solid'], ['supported with qualifications', 'qual', 'Usable with care'],
-    ['exploratory only', 'expl', 'First look only'], ['not supported', 'none', 'Not possible yet']];
+    var ORDER = [['fully supported', 'full', 'Fully supported'], ['supported with qualifications', 'qual', 'Supported with qualifications'],
+    ['exploratory only', 'expl', 'Exploratory only'], ['not supported', 'none', 'Not supported']];
     var total = ORDER.reduce(function (s, o) { return s + (D.support_counts[o[0]] || 0); }, 0);
     if (!total) return;
     host.innerHTML = '';
@@ -882,6 +934,11 @@
     },
     data: function () {
       supportCounts(U.$('#support-counts'));
+    },
+    knowledge: function () {
+      knowledgeChain(U.$('#chain'));
+      knowledgeList(U.$('#publist'));
+      knowledgeBalance(U.$('#balance'));
     },
     next: function () {
       reportingBlock(U.$('#reporting'));
