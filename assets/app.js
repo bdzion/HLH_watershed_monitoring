@@ -20,12 +20,28 @@
   var STATUS = { 'fully supported': ['full', 'Fully supported'], 'supported with qualifications': ['qual', 'Supported with qualifications'], 'exploratory only': ['expl', 'Exploratory only'], 'not supported': ['none', 'Not supported'] };
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   /* the analysis names and reasons come from the technical report; these put them into everyday words */
-  var QUESTION = { 'Flow regime and storm response (signatures, hydrographs)': 'How the stream responds to rain', 'Rain-runoff balance (runoff as a share of rain)': 'How much of the rain becomes stream flow', 'Concentration levels and seasonality': 'How strong the water is, and when', 'Concentration-flow relations and storm hysteresis': 'How water quality changes during storms',
-    'Yearly loads and flow-weighted concentrations': 'How much is carried each year', 'Yields per hectare': 'How much leaves each hectare', 'Flow-adjusted trends': 'Whether the water is changing over time', 'Within-watershed comparison (upstream, tile, field edge, berm)': 'Where it comes from inside the watershed',
-    'Response to conservation practices (attribution)': 'Whether conservation practices caused a change', 'Detectability of future change (minimum detectable change, power)': 'How big a change the record could show', 'Watershed model set-up and calibration': 'Readiness for a watershed model' };
+  var QUESTION = {
+    'Flow regime and storm response (signatures, hydrographs)': 'How discharge responds to rainfall, event by event',
+    'Rain-runoff balance (runoff as a share of rain)': 'What share of precipitation leaves as streamflow (the runoff ratio)',
+    'Concentration levels and seasonality': 'Concentrations at the outlet, and how they vary through the year',
+    'Concentration-flow relations and storm hysteresis': 'How concentration varies with discharge, and the hysteresis within events',
+    'Yearly loads and flow-weighted concentrations': 'Annual loads and flow-weighted mean concentrations',
+    'Yields per hectare': 'Export per unit contributing drainage area (yield)',
+    'Flow-adjusted trends': 'Flow-adjusted concentration trends over the record',
+    'Within-watershed comparison (upstream, tile, field edge, berm)': 'Concentrations at the tile outlet, field edge and berm, against the outlet',
+    'Response to conservation practices (attribution)': 'Attribution of a change at the outlet to conservation practices',
+    'Detectability of future change (minimum detectable change, power)': 'Minimum detectable change: the smallest trend this record could resolve',
+    'Watershed model set-up and calibration': 'Readiness for watershed model set-up and calibration' };
   var PLAIN = [[/DEM-derived area/g, 'area worked out from an elevation model'], [/area model-delineated/g, 'area taken from an earlier model'], [/area delineated here from the DEM/g, 'area worked out here from an elevation model'], [/1 m DEM/g, 'detailed elevation model'], [/no DEM/g, 'no elevation model'], [/or DEM/g, 'or elevation model'], [/\bDEM\b/g, 'digital elevation model (DEM)'], [/SWAT boundary, 64 subbasins, streams/g, 'an earlier model set-up with boundary, sub-areas, streams'], [/a rating review before calibration/g, 'its gauge checked first'],
     [/flow-concentration relation/g, 'concentration–discharge relation'], [/flow-weighted concentrations hold, loads carry the flow uncertainty/g, 'flow-weighted mean concentrations hold; annual loads carry the flow uncertainty'], [/load years/g, 'years with enough samples'], [/water years/g, 'years'], [/\(km2\)|km2/g, 'km²'], [/storm-sampler/g, 'storm-sampler'], [/the 2021 step/g, 'the 2021 change at the gauge'], [/a step in December 2021/g, 'a change at the gauge in December 2021'], [/before the step/g, 'before that change'], [/contributing area/g, 'contributing drainage area'], [/provisional/g, 'provisional (not yet final)']];
   function plain(s) { PLAIN.forEach(function (p) { s = s.replace(p[0], p[1]); }); return s.charAt(0).toUpperCase() + s.slice(1); }
+  /* The analysis names come from the feasibility assessment. A few are shown in
+     the form the literature uses, without editing the generated data file. */
+  var ANALYSIS = {
+    'Concentration-flow relations and storm hysteresis': 'Concentration\u2013discharge (C\u2013Q) relations and storm hysteresis',
+    'Rain-runoff balance (runoff as a share of rain)': 'Precipitation\u2013runoff balance (runoff ratio)',
+    'Yields per hectare': 'Yields per unit contributing area' };
+  function analysis(a) { return ANALYSIS[a] || a; }
   function question(a) { return QUESTION[a] || a; }
 
   /* ---------- small helpers ---------- */
@@ -314,7 +330,8 @@
         var st = STATUS[x.status];
         sup.appendChild(el('li', { class: 'sup-' + st[0] },
           el('span', { class: 'chip ' + st[0], text: st[1] }),
-          el('strong', { class: 'sup-q', text: question(x.analysis) }),
+          el('strong', { class: 'sup-q', text: analysis(x.analysis) }),
+          el('span', { class: 'sup-gloss', text: question(x.analysis) }),
           el('span', { class: 'muted small', text: plain(x.basis) + '.' })));
       });
       out.appendChild(el('div', { class: 'grid c2', style: 'margin-top:20px' }, el('div', { class: 'card' }, el('h3', { text: 'What this record can and cannot tell us' }), sup), el('div', { class: 'card tint' }, el('h3', { text: 'Things to keep in mind' }), el('ul', { class: 'clean' }, w.cautions.map(function (c) { return el('li', { text: c }); })))));
@@ -452,7 +469,7 @@
     /* support matrix */
     var W = shownWs().filter(function (w) { return w.support; }), an = W[0].support.map(function (s) { return s.analysis; }), mt = $('#matrix'), basis = $('#basis');
     mt.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Analysis' }), W.map(function (w) { return el('th', { text: short(w.name) }); }))));
-    var body = el('tbody'); an.forEach(function (a, i) { var qa = question(a); body.appendChild(el('tr', {}, el('th', { class: 'an', scope: 'row' }, el('strong', { text: a }), el('br'), el('span', { class: 'muted small', text: qa })), W.map(function (w) { var s = w.support[i], st = STATUS[s.status]; return el('td', {}, el('button', { 'aria-label': qa + ', ' + w.name + ': ' + st[1], on: { click: function () { basis.innerHTML = ''; basis.appendChild(el('strong', { text: w.name + ' – ' + qa.charAt(0).toLowerCase() + qa.slice(1) + ': ' })); basis.appendChild(el('span', { class: 'chip ' + st[0], text: st[1] })); basis.appendChild(el('p', { style: 'margin:8px 0 0', text: plain(s.basis) + '.' })); } } }, el('span', { class: 'chip ' + st[0], text: st[1] }))); }))); });
+    var body = el('tbody'); an.forEach(function (a, i) { var qa = question(a); body.appendChild(el('tr', {}, el('th', { class: 'an', scope: 'row' }, el('strong', { text: analysis(a) }), el('br'), el('span', { class: 'muted small', text: qa })), W.map(function (w) { var s = w.support[i], st = STATUS[s.status]; return el('td', {}, el('button', { 'aria-label': qa + ', ' + w.name + ': ' + st[1], on: { click: function () { basis.innerHTML = ''; basis.appendChild(el('strong', { text: w.name + ' – ' + qa.charAt(0).toLowerCase() + qa.slice(1) + ': ' })); basis.appendChild(el('span', { class: 'chip ' + st[0], text: st[1] })); basis.appendChild(el('p', { style: 'margin:8px 0 0', text: plain(s.basis) + '.' })); } } }, el('span', { class: 'chip ' + st[0], text: st[1] }))); }))); });
     mt.appendChild(body);
   }
 

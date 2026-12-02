@@ -153,7 +153,8 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 .suplist li.sup-expl { border-left-color: #b98a22; } .suplist li.sup-none { border-left-color: #9aa5aa; }
 .suplist .chip { margin-bottom: 5px; }
 .suplist .sup-q { display: block; line-height: 1.35; }
-.suplist .muted { display: block; margin-top: 2px; }
+.suplist .sup-gloss { display: block; color: var(--teal-dark); font-size: .93rem; margin-top: 1px; }
+.suplist .muted { display: block; margin-top: 4px; }
 .legend-row .unc-sw { background: #fff; border: 1px dashed #d9a3a3; }
 .legend-row { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .88rem; color: var(--muted); margin-top: 10px; }
 .legend-row span.sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
