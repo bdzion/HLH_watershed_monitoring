@@ -261,6 +261,8 @@
       var sup = el('ul', { class: 'clean', style: 'list-style:none;padding:0' });
       w.support.forEach(function (x) { var st = STATUS[x.status]; sup.appendChild(el('li', { style: 'display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start;margin-bottom:10px' }, el('span', {}, el('span', { class: 'chip ' + st[0], text: st[1] })), el('span', {}, el('strong', { text: question(x.analysis) }), el('br'), el('span', { class: 'muted small', text: plain(x.basis) + '.' })))); });
       out.appendChild(el('div', { class: 'grid c2', style: 'margin-top:20px' }, el('div', { class: 'card' }, el('h3', { text: 'What this record can and cannot tell us' }), sup), el('div', { class: 'card tint' }, el('h3', { text: 'Things to keep in mind' }), el('ul', { class: 'clean' }, w.cautions.map(function (c) { return el('li', { text: c }); })))));
+      /* partner checks and data requests, filled by assets/explore.js */
+      out.appendChild(el('div', { id: 'ws-partner' }));
       document.dispatchEvent(new CustomEvent('hlh:watershed', { detail: w }));
     }
     function show(id, push) { var w = ws(id) || ws('garvey'); $$('button', pills).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-id') === w.id ? 'true' : 'false'); }); render(w); if (push) history.replaceState(null, '', '#' + w.id); }
