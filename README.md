@@ -14,8 +14,9 @@ A website that explains more than a decade of stream monitoring by conservation 
 | `watersheds.html` | One profile per watershed: hydrological signature, storms, water quality and its spread, detectability on three bases, coverage, cautions |
 | `compare.html` | The comparison explorer: sortable signature matrix, side-by-side profiles, ranking on any measure, concentration distributions, seasonality, storm response, one real storm, sources inside the watershed |
 | `pathways.html` | How water, soil, phosphorus and nitrate move from a field to the lake, and which practice acts on which route |
-| `change.html` | Trends so far, how long an improvement would take to detect, and how the answer changes with the reporting basis |
-| `next.html` | The plan: monitoring, analysis, watershed model, practice options, indicators, reporting needs |
+| `change.html` | **Trends and patterns.** Trends so far, how long an improvement would take to detect, and how the answer changes with the reporting basis. The file name is unchanged so existing links still work |
+| `knowledge.html` | What the monitoring has made possible: the papers, theses and partner reports built on the record, and findings from them |
+| `next.html` | The plan: monitoring, analysis, watershed model, practice options, primary and secondary indicators, reporting needs |
 | `data.html` | Who collected what, how the records were prepared, open questions, what each record supports |
 | `glossary.html` | Searchable glossary (generated terms plus the hand-maintained additions) |
 | `references.html` | The published sources behind the watershed science used on the site, with DOIs |
@@ -37,7 +38,8 @@ editing the framing cannot silently change a number.
 Rules of thumb when editing:
 
 - A number, a date, a count, a watershed statistic → it belongs in the analysis package, not here.
-- A definition, a caveat, a reference, a policy statement, a glossary entry → `context.js`.
+- A definition, a caveat, a reference, a policy statement, a glossary entry, a publication → `context.js`.
+- A generated glossary definition that needs rewording → `glossary_overrides` in `context.js`, never an edit to `site_data.js`.
 - Every statement in `context.js` carries a `status` of `measured`, `established`, `inference`
   or `open`, which the site renders as a visible label. Keep that honest when adding to it.
 - `context.js` records DOIs only where they have been confirmed. Where one is unknown, set
@@ -75,3 +77,29 @@ avoid hard-coded numbers, and anything illustrative is read from `site_data.js` 
 - On a free GitHub account, GitHub Pages works only for public repositories. Making the repository private turns the published site off unless the account is on a paid plan (Pro, Team or Enterprise).
 - On paid plans a Pages site published from a private repository is still open to anyone with the address, except on GitHub Enterprise Cloud, which can restrict who may view it.
 - Pages carry a `noindex` tag and `robots.txt` asks search engines not to index the site. This discourages indexing; it does not prevent access.
+
+
+## Terminology
+
+The site leads with the established hydrological term and follows it with a plain
+explanation, rather than substituting an invented plain-language phrase. Partners meet
+these words in the technical reports and the literature, so the site should not make them
+translate twice.
+
+| Use | Not |
+|---|---|
+| flow-weighted mean concentration (FWMC) | strength of the water, average strength |
+| annual load | amount carried |
+| 10th percentile, median, 90th percentile | lowest tenth, middle, highest tenth |
+| yield (load per hectare) | amount leaving each hectare |
+| contributing drainage area | land draining to the gauge |
+| baseflow index | slow-flow share |
+| non-growing-season runoff | water leaving November to April |
+| exceedance frequency | samples above the objective |
+| total suspended solids (TSS) | sediment, soil in the water |
+| soluble reactive phosphorus (SRP) | dissolved phosphorus |
+| fully supported / supported with qualifications / exploratory only / not supported | solid / usable with care / first look only / not possible yet |
+
+Every term carries a dotted underline linking it to a glossary entry written in plain
+words. The test suite fails if a dotted term has no glossary entry, or if any of the
+retired phrases reappears.
