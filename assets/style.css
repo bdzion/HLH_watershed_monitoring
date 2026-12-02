@@ -197,6 +197,8 @@ details.acc .big { font-family: var(--serif); font-size: 1.7rem; color: var(--te
 @media (max-width: 760px) { .site-footer .cols { grid-template-columns: 1fr; } }
 .site-footer h4 { color: var(--gold); margin: 0 0 8px; font-size: .86rem; text-transform: uppercase; letter-spacing: .08em; }
 .site-footer ul { list-style: none; padding: 0; margin: 0; } .site-footer li { margin-bottom: 5px; }
+.site-footer .credit { margin: 10px 0 8px; color: #e8f1f4; }
+.site-footer .credit strong { color: #fff; font-weight: 600; }
 .site-footer .legal { border-top: 1px solid rgba(255, 255, 255, .18); margin-top: 22px; padding-top: 16px; color: #a9c5cf; }
 .muted { color: var(--muted); } .small { font-size: .9rem; }
 .hide { display: none !important; }
