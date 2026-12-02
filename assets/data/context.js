@@ -207,7 +207,7 @@ window.HLH_CONTEXT = {
   pathway_notes: [
     {
       heading: 'Why nitrate behaves differently from phosphorus',
-      body: 'Nitrate is soluble and does not attach to soil, so it travels the subsurface pathway and arrives largely through tiles and shallow groundwater. Phosphorus attached to particles travels the surface pathway. This is why, in these records, storm size explains much of the variation in phosphorus between storms while the watershed itself explains far more of the variation in nitrate than storm size does: phosphorus is mobilized by the event, nitrate is supplied by the landscape. It also explains why practices built to settle soil cannot be expected to lower nitrate.',
+      body: 'Nitrate is soluble and does not attach to soil, so it travels the subsurface pathway and arrives largely through tiles and shallow groundwater. Phosphorus attached to particles travels the surface pathway. This is why, in these records, storm size explains much of the variation in phosphorus between storms while the watershed itself explains far more of the variation in nitrate than storm size does: phosphorus is mobilized by the event, nitrate is supplied by the landscape. Settling removes constituents carried on particles; nitrate is in solution and is not subject to that mechanism. What a settling practice does to nitrate in these watersheds has not been measured here.',
       status: 'measured and established'
     },
     {
@@ -235,7 +235,7 @@ window.HLH_CONTEXT = {
     },
     {
       heading: 'Legacy stores delay the response',
-      body: 'Phosphorus and nitrogen accumulated in soils, ditch sediments and shallow groundwater continue to supply the stream after management on the land improves. Time lags between a change in inputs and a change in stream concentration can run to decades, and they are longer where the subsurface store is larger. Expectations for these watersheds should be set accordingly: the practices in the ground are being asked to show themselves against both weather noise and a draining legacy store.',
+      body: 'Phosphorus and nitrogen accumulated in soils, ditch sediments and shallow groundwater continue to supply the stream after management on the land improves. Time lags between a change in inputs and a change in stream concentration can run to decades, and they are longer where the subsurface store is larger. In these watersheds a practice signal would therefore have to emerge against two things at once: year-to-year variation in weather, and any ongoing release from the legacy store.',
       status: 'established',
       ref: 'vanmeter2017'
     },
@@ -320,6 +320,7 @@ window.HLH_CONTEXT = {
      site's earlier plain-language coinages. site_data.js is overwritten by the
      analysis package, so these are applied at load time rather than edited there. */
   glossary_overrides: {
+    'Concentration': 'The mass of a substance per unit volume of water, in milligrams per litre. It describes the water at the moment of sampling and says nothing on its own about how much material is passing the gauge: that is the load, which is concentration multiplied by discharge.',
     'Flow-weighted mean concentration': 'The annual load divided by the annual water volume: the average concentration of all the water that passed, giving high flows their proper weight. Written FWMC. It is not the average of the samples, which would weight a quiet summer bottle the same as a storm peak.',
     'Load': 'The total mass carried past a point over a period, usually kilograms per year: concentration multiplied by discharge, summed over time. Loads respond strongly to how wet the year was, so they describe what the lake received rather than how the land is being managed.'
   },
