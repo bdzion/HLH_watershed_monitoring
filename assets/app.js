@@ -124,6 +124,24 @@
      how many results were set aside, from which year, the last year with a
      usable result, and the last water year whose load could be split. Nothing
      here is written into the prose, so a re-run cannot leave the text stale. */
+  /* The water years each kind of result rests on, graded by one set of rules at every
+     gauge, and at Gully Creek the two blocks of the flow record set side by side. */
+  function periodsTable(w) {
+    var P = w.periods, rows = [
+      ['Flow statistics', P.hydrology + ' (' + fmt(P.hydrology_years) + ' usable water years)'],
+      ['Water years without usable flow', P.not_usable.length ? list(P.not_usable) : 'none'],
+      ['Concentrations', P.concentration],
+      ['Load-grade years, total phosphorus', P.load_span ? P.load_span + ' (' + fmt(P.load_years.length) + ')' : 'none'],
+      ['Indicative years, total phosphorus', P.indicative_span ? P.indicative_span + ' (' + fmt(P.indicative_years.length) + ')' : 'none']];
+    var host = el('div', {}, el('div', { class: 'table-scroll' }, el('table', { class: 'data' }, el('tbody', {}, rows.map(function (r) { return el('tr', {}, el('td', { text: r[0] }), el('td', { text: r[1] })); })))));
+    if (P.blocks) {
+      host.appendChild(el('p', { class: 'small', style: 'margin:14px 0 6px', html: '<strong>Two blocks of the flow record.</strong> The same gauge and the same rating curve describe two different streams on either side of the December 2021 break. Until the rating history shows which block is biased, both are reported and neither is corrected.' }));
+      host.appendChild(el('div', { class: 'table-scroll' }, el('table', { class: 'data' },
+        el('thead', {}, el('tr', {}, ['Block (load-grade years)', 'Runoff ratio', 'Baseflow index', 'Flashiness index', 'Total phosphorus, flow-weighted mean concentration', 'Total phosphorus yield'].map(function (h) { return el('th', { text: h }); }))),
+        el('tbody', {}, P.blocks.map(function (b) { return el('tr', {}, el('td', { text: b.label + ' (' + fmt(b.years) + ')' }), el('td', { class: 'num', text: fmt(b.runoff_ratio) + '%' }), el('td', { class: 'num', text: fmt(b.slow_index, 2) }), el('td', { class: 'num', text: fmt(b.flashiness, 2) }), el('td', { class: 'num', text: fmt(b.tp_strength, 2) + ' mg/L' }), el('td', { class: 'num', text: fmt(b.tp_yield, 2) + ' kg/ha a year' })); })))));
+    }
+    return host;
+  }
   function dpState(w) {
     var c = w.coverage || {}, L = w.loads || [], out = { setAside: 0, firstSet: null, lastSample: null, lastLoad: null, lostYears: [] };
     (c.years || []).forEach(function (y, i) {
@@ -161,7 +179,7 @@
     /* Which constituents show no detectable trend at any outlet, and which show one.
        Computed here so the wording on the site cannot drift away from the figures. */
     function clearTrends(k) {
-      return c.filter(function (w) { var t = w.trends && w.trends[k]; return t && (t.lo > 0 || t.hi < 0); })
+      return c.filter(function (w) { var t = w.trends && w.trends[k]; return t && (t.cls ? (t.cls === 'detected' || t.cls === 'tentative') : (t.lo > 0 || t.hi < 0)); })
         .map(function (w) { return { name: w.name, est: w.trends[k].est }; });
     }
     function trendPhrase(k) {
@@ -169,6 +187,11 @@
       if (!hits.length) return 'no stream shows a clear change';
       return hits.map(function (h) { return h.name + ' (' + signed(h.est, 1) + '% a year)'; }).join('; ');
     }
+    /* The trend results by how far each can be taken (set in the data file): detected,
+       tentative, or seen in the full record but not confirmed by grab samples alone. */
+    var TS = D.trend_summary, NOUN = { TP: 'total phosphorus', SRP: 'dissolved phosphorus', TSS: 'suspended solids', NIT: 'nitrate' };
+    function trendList(cls) { var a = (TS && TS[cls]) || []; if (!a.length) return 'none'; return list(a.map(function (x) { return NOUN[x.measure] + ' at ' + x.name + ' (' + signed(x.est, 1) + '% a year)'; })); }
+    function grabEst(w, k) { var t = w && w.trends && w.trends[k]; return (t && t.grab) ? signed(t.grab.est, 1) + '% a year' : '–'; }
     var v = {
       gaugeYears: fmt(T.gauge_years), samples: fmt(T.samples), results: fmt(T.results), stations: fmt(T.stations), stormShare: fmt(T.storm_share) + '%', gauges: fmt(T.gauges), decisions: fmt(T.decisions), checks: fmt(T.checks), files: fmt(T.files),
       tpTop10: range(c.map(function (w) { return w.stats.tp_top10; }), 0, '%'), nitrateTop10: range(c.map(function (w) { return w.stats.nitrate_top10; }), 0, '%'), tpOver: range(c.map(function (w) { return w.stats.tp_over; }), 0, '%'), nitrateOver: range(c.map(function (w) { return w.stats.nitrate_over; }), 0, '%'),
@@ -189,7 +212,11 @@
       dissolvedShare: range(c.map(function (w) { return w.stats.dissolved_share; }), 0, '%'), tricksTp: fmt(tr.stats.tp_strength, 2), built: D.meta.built,
       reportedWs: fmt(rec.length),
       srpClear: trendPhrase('SRP'), nitClear: trendPhrase('NIT'),
-      tpClear: trendPhrase('TP'), tssClear: trendPhrase('TSS')
+      tpClear: trendPhrase('TP'), tssClear: trendPhrase('TSS'),
+      tpOverGrab: range(c.map(function (w) { return w.stats.tp_over_grab; }), 0, '%'), nitrateOverGrab: range(c.map(function (w) { return w.stats.nitrate_over_grab; }), 0, '%'),
+      trendTests: TS ? fmt(TS.tests) : '–', trendDetected: trendList('detected'), trendTentative: trendList('tentative'), trendUnconfirmed: trendList('unconfirmed'),
+      garveyNitrateGrab: grabEst(g, 'NIT'), tricksTss: signed(tr.trends.TSS.est, 1) + '% a year', tricksTssGrab: grabEst(tr, 'TSS'),
+      shashFlow: fmt(Math.abs(D.flags.shash_flow), 1) + '% a year', shashLow: fmt(Math.abs(D.flags.shash_low), 1) + '% a year', shashSpan: D.flags.shash_first + '–' + D.flags.shash_last
     };
     $$('[data-fill]').forEach(function (e) { var k = e.getAttribute('data-fill'); if (v[k] !== undefined) e.textContent = v[k]; });
   }
@@ -267,6 +294,7 @@
         tiles.appendChild(stat(fmt(s.tp_top10) + '%', 'of the phosphorus load is delivered in the highest 10% of flows', 'The five biggest storms of a year carry about ' + fmt(s.top5_storms) + '%.'));
       }
       out.appendChild(tiles);
+      if (w.periods && w.periods.headline) out.appendChild(el('p', { class: 'callout', style: 'margin:0 0 24px', html: '<strong>Which years these figures describe.</strong> The flow record at this gauge has a break in December 2021. Figures on this page that depend on discharge &mdash; the hydrological signature, flow-weighted mean concentrations and load shares &mdash; describe ' + w.periods.headline.charAt(0).toLowerCase() + w.periods.headline.slice(1) + ', the longer of the two blocks. Both blocks are set side by side under &ldquo;Years used in the analysis&rdquo;.' }));
       /* hydrological signature panel, filled by assets/explore.js */
       out.appendChild(el('div', { id: 'ws-sig' }));
       /* typical storm */
@@ -289,7 +317,7 @@
       if (w.has_chem) {
         var m = el('div', {});
         [['Samples above the Ontario objective for phosphorus (0.03 mg/L)', s.tp_over], ['Samples above the federal guideline for nitrate (3 mg N/L)', s.nitrate_over], ['Phosphorus leaving between November and April', s.tp_nov_apr], ['Share of the phosphorus that is dissolved (ready for algae to use)', s.dissolved_share]].forEach(function (r) { m.appendChild(el('div', { style: 'margin-bottom:16px' }, el('strong', { text: fmt(r[1]) + '%' }), el('span', { text: ' – ' + r[0] }), el('div', { class: 'meter', role: 'img', 'aria-label': r[0] + ': ' + fmt(r[1]) + ' percent' }, el('span', { style: 'width:' + r[1] + '%;background:' + w.color })))); });
-        m.appendChild(el('p', { class: 'muted small', text: 'Most samples are taken during storms, so these shares describe storm water more than an ordinary day. Between storms total phosphorus is typically ' + fmt(s.tp_low, 3) + ' mg/L; in the highest flows ' + fmt(s.tp_high, 3) + ' mg/L.' }));
+        m.appendChild(el('p', { class: 'muted small', text: 'Most samples are taken during storms, so these shares describe storm water more than an ordinary day. Between storms total phosphorus is typically ' + fmt(s.tp_low, 3) + ' mg/L; in the highest flows ' + fmt(s.tp_high, 3) + ' mg/L.' + ((s.tp_over_grab !== undefined && s.tp_over_grab !== null) ? ' In the ' + fmt(s.grab_samples) + ' routine grab samples alone, ' + fmt(s.tp_over_grab) + '% exceed the phosphorus objective and ' + fmt(s.nitrate_over_grab) + '% the nitrate guideline; their median total phosphorus is ' + fmt(s.tp_grab_median, 3) + ' mg/L.' : '') }));
         two.appendChild(fig('How the nutrients in the water compare with guidelines', 'Four simple shares for this stream.', m));
       }
       out.appendChild(two);
@@ -305,7 +333,7 @@
         out.appendChild(el('div', { style: 'margin-top:20px' }, fig('Phosphorus, year by year', 'Years run from October to September. A year is shown only when it has enough samples and a near-complete flow record.', el('div', {}, lc, el('div', { class: 'chart-box' }, el('canvas', { id: 'c-load', role: 'img', 'aria-label': 'Phosphorus by year at ' + w.name })), tk2, nb))));
         var drawLoad = function () {
           b1.setAttribute('aria-pressed', view === 'load' ? 'true' : 'false'); b2.setAttribute('aria-pressed', view === 'strength' ? 'true' : 'false');
-          var L = w.loads, yrs = L.map(function (r) { return r.year; });
+          var L = w.loads, yrs = L.map(function (r) { return r.grade === 'B' ? r.year + '*' : String(r.year); }), anyB = L.some(function (r) { return r.grade === 'B'; });
           if (view === 'load') {
             var ds = [];
             if (L.some(function (r) { return r.dp !== null; })) {
@@ -320,12 +348,12 @@
                  this filter the shared tooltip renders it as "Dissolved phosphorus: 0",
                  which states a measurement that was never made. */
               tooltip: { filter: function (c) { return c.raw !== null && c.raw !== undefined; } } } } });
-            tk2.innerHTML = '<strong>What it shows.</strong> Annual load tracks annual discharge closely, so the between-year pattern is driven largely by hydrology rather than by management. Flow-weighted mean concentration, on the other tab, removes most of that effect.' + (w.id === 'gully' ? ' Amounts before 2022 are probably too high because of the gauge issue described below.' : '') + (L.some(function (r) { return r.dp === null; }) ? ' A grey bar is a year measured for total phosphorus but without enough usable dissolved results to split it: the total is real, the split is unknown rather than zero.' : '');
+            tk2.innerHTML = '<strong>What it shows.</strong> Annual load tracks annual discharge closely, so the between-year pattern is driven largely by hydrology rather than by management. Flow-weighted mean concentration, on the other tab, removes most of that effect.' + ((w.periods && w.periods.blocks) ? ' The flow record has a break in December 2021, so amounts before and after it are not on the same footing and should not be compared; the two blocks are set out under &ldquo;Years used in the analysis&rdquo;.' : '') + (anyB ? ' Years marked * are indicative: they hold fewer samples than a load-grade year requires.' : '') + (L.some(function (r) { return r.dp === null; }) ? ' A grey bar is a year measured for total phosphorus but without enough usable dissolved results to split it: the total is real, the split is unknown rather than zero.' : '');
           } else {
             chart('c-load', { type: 'line', data: { labels: yrs, datasets: [{ label: 'Total phosphorus, flow-weighted mean concentration (mg/L)', data: L.map(function (r) { return r.strength; }), borderColor: w.color, backgroundColor: w.color, borderWidth: 3, pointRadius: 4, tension: 0.2 }, { label: 'Ontario objective (0.03 mg/L)', data: yrs.map(function () { return D.objectives.tp; }), borderColor: '#b22222', borderDash: [6, 5], borderWidth: 2, pointRadius: 0 }] }, options: { scales: { x: axis('Year (October to September)'), y: axis('Total phosphorus, flow-weighted mean concentration (mg/L)', { beginAtZero: true }) }, plugins: { legend: { position: 'bottom' } } } });
-            tk2.innerHTML = '<strong>What it shows.</strong> The flow-weighted mean concentration is the annual load divided by the annual water volume, that is, the discharge-weighted mean concentration of the water passing the gauge. It removes most of the between-year hydrological variability and is therefore the more appropriate basis for comparing years.';
+            tk2.innerHTML = '<strong>What it shows.</strong> The flow-weighted mean concentration is the annual load divided by the annual water volume, that is, the discharge-weighted mean concentration of the water passing the gauge. It removes most of the between-year hydrological variability and is therefore the more appropriate basis for comparing years.' + ((w.periods && w.periods.blocks) ? ' Values before and after the December 2021 break in the flow record are not on the same footing.' : '') + (anyB ? ' Years marked * are indicative.' : '');
           }
-          numbers(nb, ['Year', 'Total phosphorus (kg)', 'Dissolved phosphorus (kg)', 'Water (million m³)', 'Flow-weighted mean concentration (mg/L)'], L.map(function (r) { return [r.year, fmt(r.tp), r.dp === null ? '–' : fmt(r.dp), fmt(r.water, 2), fmt(r.strength, 3)]; }));
+          numbers(nb, ['Year', 'Total phosphorus (kg)', 'Dissolved phosphorus (kg)', 'Water (million m³)', 'Flow-weighted mean concentration (mg/L)'], L.map(function (r) { return [r.year + (r.grade === 'B' ? ' (indicative)' : ''), fmt(r.tp), r.dp === null ? '–' : fmt(r.dp), fmt(r.water, 2), fmt(r.strength, 3)]; }));
         };
         drawLoad();
       }
@@ -339,6 +367,7 @@
           (dps.lostYears.length ? 'Too few survive to split the load for the ' + list(dps.lostYears) + ' water ' + (dps.lostYears.length > 1 ? 'years' : 'year') + ' (October to September), so the chart below shows ' + (dps.lostYears.length > 1 ? 'those years' : 'that year') + ' as one undivided bar: the total is measured, the split is unknown rather than zero. ' : '') +
           '<a href="data.html#flags">What the check is, and why it fails &rarr;</a>' }));
       }
+      if (w.periods) out.appendChild(el('div', { style: 'margin-top:20px' }, fig('Years used in the analysis', 'Water years run from October to September and are graded by one set of rules at every gauge. A year carries flow statistics only if at least 90% of its hours were measured. It carries a load-grade estimate only with at least 20 results spread over 8 months and 4 sampled runoff events, and an indicative one with at least 12 results over 6 months.', periodsTable(w))));
       out.appendChild(el('div', { style: 'margin-top:20px' }, fig('What was measured, year by year', 'Each column is a calendar year (the last two digits). Blue rows show how complete the rain and flow records are; orange rows count the water samples with a usable result.', el('div', {}, coverageGrid(w), covNote))));
       var sup = el('ul', { class: 'suplist' });
       w.support.forEach(function (x) {
@@ -423,22 +452,41 @@
     var selT = $('#trend-measure'), host = $('#trend-plot'); Object.keys(MEASURE).forEach(function (k) { selT.appendChild(el('option', { value: k, text: MEASURE[k] })); });
     function drawTrend() {
       var k = selT.value, lo = -20, hi = 30, pos = function (v) { return Math.max(0, Math.min(100, 100 * (v - lo) / (hi - lo))); }; host.innerHTML = '';
-      var box = el('div', { class: 'compare-bars' }); var clear = [];
+      var box = el('div', { class: 'compare-bars trend' }); var by = { detected: [], tentative: [], unconfirmed: [] };
+      var CLS = { detected: ['full', 'Detected'], tentative: ['qual', 'Tentative'], unconfirmed: ['expl', 'Not confirmed by grab samples'], none: ['none', 'No trend detected'] };
       chemWs().forEach(function (w) {
-        var t = w.trends[k]; if (!t) return; var sig = t.lo > 0 || t.hi < 0; if (sig) clear.push(w.name + ' (' + signed(t.est, 1) + '% a year)');
-        var track = el('div', { class: 'range-track', role: 'img', 'aria-label': w.name + ': ' + signed(t.est, 1) + ' percent a year, likely range ' + signed(t.lo, 1) + ' to ' + signed(t.hi, 1) });
+        var t = w.trends[k]; if (!t) return; var cls = t.cls || ((t.lo > 0 || t.hi < 0) ? 'tentative' : 'none'), g = t.grab;
+        if (by[cls]) by[cls].push(w.name + ' (' + signed(t.est, 1) + '% a year)');
+        var track = el('div', { class: 'range-track', role: 'img', 'aria-label': w.name + ', all samples: ' + signed(t.est, 1) + ' percent a year, 95 percent interval ' + signed(t.lo, 1) + ' to ' + signed(t.hi, 1) });
         track.appendChild(el('div', { style: 'position:absolute;top:-4px;bottom:-4px;width:2px;background:#1f2a30;left:' + pos(0) + '%' }));
-        track.appendChild(el('div', { class: 'range-fill', style: 'left:' + pos(t.lo) + '%;width:' + (pos(t.hi) - pos(t.lo)) + '%;background:' + rgba(w.color, sig ? 0.95 : 0.45) }));
+        track.appendChild(el('div', { class: 'range-fill', style: 'left:' + pos(t.lo) + '%;width:' + (pos(t.hi) - pos(t.lo)) + '%;background:' + rgba(w.color, cls === 'detected' ? 0.95 : (cls === 'tentative' ? 0.7 : 0.4)) }));
         track.appendChild(el('div', { style: 'position:absolute;top:7px;width:20px;height:20px;border-radius:50%;border:3px solid #fff;background:' + w.color + ';left:calc(' + pos(t.est) + '% - 10px)' }));
+        var tracks = el('div', {}, track);
+        if (g) {
+          /* the same test on grab samples alone: unaffected by how often the storm sampler ran */
+          var gt = el('div', { role: 'img', 'aria-label': w.name + ', grab samples alone: ' + signed(g.est, 1) + ' percent a year, 95 percent interval ' + signed(g.lo, 1) + ' to ' + signed(g.hi, 1), style: 'position:relative;height:12px;margin-top:5px;background:#f1f4f6;border-radius:6px' });
+          gt.appendChild(el('div', { style: 'position:absolute;top:-2px;bottom:-2px;width:2px;background:#1f2a30;left:' + pos(0) + '%' }));
+          gt.appendChild(el('div', { style: 'position:absolute;top:4px;height:4px;border-radius:2px;background:#5c686e;left:' + pos(g.lo) + '%;width:' + (pos(g.hi) - pos(g.lo)) + '%' }));
+          gt.appendChild(el('div', { style: 'position:absolute;top:0;width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:#1f2a30;left:calc(' + pos(g.est) + '% - 6px)' }));
+          tracks.appendChild(gt);
+        }
         box.appendChild(el('div', { class: 'row' }, el('div', {},
-          el('strong', { text: w.name }), el('br'),
-          el('span', { class: 'muted small', text: signed(t.est, 1) + '% a year (' + signed(t.lo, 1) + ' to ' + signed(t.hi, 1) + '), ' + t.first + '–' + t.last }),
-          /* which samples the trend was fitted to; blank where it is simply all of them */
+          el('strong', { text: w.name }), ' ', el('span', { class: 'chip ' + CLS[cls][0], text: CLS[cls][1] }), el('br'),
+          el('span', { class: 'muted small', text: 'All samples: ' + signed(t.est, 1) + '% a year (' + signed(t.lo, 1) + ' to ' + signed(t.hi, 1) + '), ' + t.first + '–' + t.last }),
+          g ? el('span', { class: 'muted small', style: 'display:block', text: 'Grab samples alone: ' + signed(g.est, 1) + '% a year (' + signed(g.lo, 1) + ' to ' + signed(g.hi, 1) + '), n = ' + fmt(g.n) }) : null,
+          /* how the flow adjustment was made, where it was not simply the measured flow */
           (w.trend_note && w.trend_note !== 'All samples') ? el('span', { class: 'muted small', style: 'display:block;font-style:italic', text: w.trend_note }) : null
-        ), track));
+        ), tracks));
       });
-      host.appendChild(box); host.appendChild(el('div', { class: 'axis-ticks' }, el('span', { text: 'falling 20% a year' }), el('span', { text: 'no change' }), el('span', { text: 'rising 30% a year' })));
-      $('#trend-take').innerHTML = '<strong>How to read it.</strong> The dot is the best estimate of the yearly change after allowing for wet and dry conditions; the bar is the range it very likely lies in. A bar that crosses the black line means no clear change. ' + (clear.length ? 'Clear change for ' + MEASURE[k].toLowerCase() + ': ' + clear.join('; ') + '. A clear rise and a clear fall are both shown here; neither is attributed to anything done on the land.' : 'For ' + MEASURE[k].toLowerCase() + ', no stream shows a clear change.') + (clear.some(function (s) { return s.indexOf('Gully') === 0; }) ? ' Trends at Gully Creek use only samples from before the December 2021 change at the gauge and are rated exploratory, so they should not be relied on.' : '') + (k === 'SRP' ? ' Dissolved phosphorus at Tricks Creek sits close to the smallest amount the lab can measure, so its trend is not reliable.' : '') + (k === 'NIT' ? ' At Shashawandah Creek the lab method and the sampling changed in 2021, so the rise there is not yet established.' : '');
+      host.appendChild(box); host.appendChild(el('div', { class: 'axis-ticks trend' }, el('span', { text: 'falling 20% a year' }), el('span', { text: 'no change' }), el('span', { text: 'rising 30% a year' })));
+      var name = MEASURE[k].replace(/ \(.*\)$/, '').toLowerCase(), any = by.detected.length + by.tentative.length + by.unconfirmed.length;
+      var hasId = function (a, id) { return a.some(function (s) { return s.indexOf(id) === 0; }); };
+      $('#trend-take').innerHTML = '<strong>How to read it.</strong> The wide bar is the flow-adjusted trend in all samples (a seasonal Kendall test on monthly values, after allowing for discharge and season): the dot is the estimate and the bar its 95% confidence interval. The narrow grey bar beneath repeats the test on grab samples alone, which are unaffected by how often the storm sampler ran. A bar that crosses the black line means no trend detected. A trend is <em>detected</em> where the interval excludes zero, the result survives control of the false discovery rate across the network, and grab samples show the same direction; <em>tentative</em> where grab samples agree but the result does not survive that control; and <em>not confirmed</em> where grab samples alone do not show it. ' +
+        (any ? 'For ' + name + ': ' + [['detected', 'detected'], ['tentative', 'tentative'], ['unconfirmed', 'not confirmed by grab samples']].filter(function (c) { return by[c[0]].length; }).map(function (c) { return c[1] + ' at ' + by[c[0]].join(' and '); }).join('; ') + '. No rise or fall shown here is attributed to anything done on the land.' : 'For ' + name + ', no trend is detected at any outlet.') +
+        (k === 'TSS' && hasId(by.unconfirmed, 'Tricks') ? ' At Tricks Creek the storm sampler supplied about a hundred samples a year at the start of the record and none in the latest years. The apparent decline follows that change and is absent from the grab samples, so it is read as a change in the sampling and not in the stream.' : '') +
+        (hasId(by.detected.concat(by.tentative, by.unconfirmed), 'Gully') ? ' At Gully Creek, flows after the December 2021 break were rescaled to the earlier distribution before the adjustment for flow, which is an assumption; the result is exploratory.' : '') +
+        (k === 'SRP' ? ' Dissolved phosphorus at Tricks Creek sits close to the smallest amount the lab can measure, and at Shashawandah Creek the filtered series ends in 2019, so neither result is firm.' : '') +
+        (k === 'NIT' && hasId(by.unconfirmed, 'Shashawandah') ? ' At Shashawandah Creek the lab method and the sampling changed in 2021, so the rise there is not established.' : '');
     }
     selT.addEventListener('change', drawTrend); drawTrend();
     /* try it: how long to see a change */

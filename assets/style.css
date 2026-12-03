@@ -421,3 +421,7 @@ dl.ask dd { margin: 0; font-size: .91rem; color: #33464f; }
 .nf-big { display: block; font-family: var(--serif); font-size: 2rem; font-weight: 700; color: var(--teal-dark); line-height: 1; }
 .nf-lab { display: block; font-weight: 700; color: var(--lake); margin-top: 3px; font-size: .97rem; }
 .nf-why { display: block; font-size: .86rem; color: var(--muted); margin-top: 5px; }
+/* trend rows carry two lines of figures (all samples, grab samples alone), so the label column is wider */
+.compare-bars.trend .row { grid-template-columns: 310px 1fr; align-items: start; }
+.axis-ticks.trend { margin-left: 324px; }
+@media (max-width: 620px) { .compare-bars.trend .row { grid-template-columns: 1fr; } .axis-ticks.trend { margin-left: 0; } }

@@ -333,12 +333,17 @@
         ['Nitrate, flow-weighted mean concentration', 'Nitrate', chem(function (w) { return U.fmt(w.stats.nitrate_strength, 1) + ' mg N/L'; })],
         ['Total suspended solids, flow-weighted mean concentration', 'Suspended sediment (total suspended solids)', chem(function (w) { return U.fmt(w.stats.sediment_strength) + ' mg/L'; })],
         ['TP load in the highest 10% of flows', 'Load', chem(function (w) { return U.fmt(w.stats.tp_top10) + '%'; })],
-        ['Exceedance frequency, TP objective', 'Provincial Water Quality Objective (PWQO)', chem(function (w) { return U.fmt(w.stats.tp_over) + '%'; })]
+        ['Exceedance frequency, TP objective', 'Provincial Water Quality Objective (PWQO)', chem(function (w) { return U.fmt(w.stats.tp_over) + '%'; })],
+        ['Exceedance frequency, TP objective, grab samples alone', 'Provincial Water Quality Objective (PWQO)', chem(function (w) { return (w.stats.tp_over_grab === undefined || w.stats.tp_over_grab === null) ? null : U.fmt(w.stats.tp_over_grab) + '%'; })],
+        ['Concentration–discharge slope, total phosphorus', 'Concentration–discharge (C–Q) relation', chem(function (w) { return (w.stats.cq_tp === undefined || w.stats.cq_tp === null) ? null : U.fmt(w.stats.cq_tp, 2); })],
+        ['Concentration–discharge slope, nitrate', 'Concentration–discharge (C–Q) relation', chem(function (w) { return (w.stats.cq_nitrate === undefined || w.stats.cq_nitrate === null) ? null : U.fmt(w.stats.cq_nitrate, 2); })]
       ]],
       ['What the record can show', [
         ['Minimum detectable change, total phosphorus', 'Minimum detectable change',
           function (w) { return (w.detect && w.detect.TP && w.detect.TP.strength !== null && w.detect.TP.strength !== undefined) ? U.fmt(w.detect.TP.strength) + '%' : null; }],
-        ['Years used for that estimate', null, function (w) { return (w.detect && w.detect.TP) ? U.fmt(w.detect.TP.years) : null; }]
+        ['Years used for that estimate', null, function (w) { return (w.detect && w.detect.TP) ? U.fmt(w.detect.TP.years) : null; }],
+        ['Load-grade water years, total phosphorus', null, function (w) { return w.periods ? (w.periods.load_span || 'none') : null; }],
+        ['Indicative water years, total phosphorus', null, function (w) { return w.periods ? (w.periods.indicative_span || 'none') : null; }]
       ]]
     ];
   }
@@ -903,7 +908,7 @@
         var n = D.support_counts[o[0]] || 0;
         return U.el('span', {}, U.el('span', { class: 'chip ' + o[1], text: o[2] }), ' ' + U.fmt(n) + ' of ' + U.fmt(total));
       })));
-    host.appendChild(U.el('p', { class: 'muted small', style: 'margin:6px 0 0', text: 'Across ' + U.fmt(total) + ' combinations of watershed and analysis, fewer than one in six is rated solid. Most of what these records can support, they support with qualifications — which is why the qualifications are stated everywhere on this site rather than collected in a footnote.' }));
+    host.appendChild(U.el('p', { class: 'muted small', style: 'margin:6px 0 0', text: 'Across ' + U.fmt(total) + ' combinations of watershed and analysis, ' + U.fmt(D.support_counts['fully supported'] || 0) + ' are rated fully supported. Most of what these records can support, they support with qualifications — which is why the qualifications are stated everywhere on this site rather than collected in a footnote.' }));
     rendered();
   }
 

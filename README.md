@@ -61,6 +61,17 @@ python s14_site_data.py <analysis package folder> <this repository folder>
 
 Add `--include-sauble` only once Grey Sauble Conservation Authority has given written permission.
 
+On 3 December 2026 the watershed reports package (`HLH_Watershed_Reports_Dec2026`) reanalysed the five small watersheds. Its script
+`t07_site_update.py` revises `site_data.js` in place for those five: signatures, flow-weighted mean concentrations, load timing,
+exceedance frequencies, concentration–discharge slopes, graded annual loads, the analysis years (`periods`), and the flow-adjusted
+trends, each with its grab-sample check and a class (`detected`, `tentative`, `unconfirmed`, `none`). It adds nothing for the Sauble River.
+
+```powershell
+python t07_site_update.py <this repository folder>
+```
+
+Run it after `s14_site_data.py` whenever that script is rerun, or the December figures are overwritten by the November ones.
+
 The refresh rewrites `site_data.js` only. `context.js`, which holds the watershed and
 management context, is left untouched, so the framing survives a reanalysis. After a
 refresh, check that nothing in `context.js` quotes a figure that has moved: it is written to

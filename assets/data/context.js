@@ -212,7 +212,7 @@ window.HLH_CONTEXT = {
     },
     {
       heading: 'Cold-season export is the main event',
-      body: 'Between 63% and 81% of the water leaves these watersheds from November to April, and at South Pine River 92% of the phosphorus does. At Garvey Glenn about 72% of storm rainfall runs off quickly in the cold season against 27% in the warm season — the same rain, more than twice the runoff — because crops are not transpiring, evaporation is low and soils are wet, frozen or snow-covered. Warming winters are expected to shift flow further toward the subsurface pathway and to change dissolved nutrient export in cold agricultural catchments.',
+      body: 'Between 63% and 81% of the water leaves these watersheds from November to April, and at South Pine River 88% of the phosphorus does. At Garvey Glenn about 72% of storm rainfall runs off quickly in the cold season against 27% in the warm season — the same rain, more than twice the runoff — because crops are not transpiring, evaporation is low and soils are wet, frozen or snow-covered. Warming winters are expected to shift flow further toward the subsurface pathway and to change dissolved nutrient export in cold agricultural catchments.',
       status: 'measured and established',
       ref: 'hanke2024'
     },
@@ -467,32 +467,34 @@ window.HLH_CONTEXT = {
     gully: {
       partner: 'Ausable Bayfield Conservation Authority',
       checks: [
-        ['The December 2021 shift in the stage record', 'The recorded water level drops about 9 cm. Was this a rating shift, a datum change or a sensor reseat? The gauge rating history would settle it, and if the shift can be dated and quantified the earlier record could be rescaled rather than permanently qualified — recovering roughly a decade of load estimates.'],
+        ['The December 2021 break in the stage record', 'The recorded water level drops by about 0.11 m and one rating curve is applied on both sides, so the runoff ratio, baseflow index and flashiness index all change at that date. Was this a rating shift, a datum change or a sensor reseat? The level-sensor and rating history, and the manual discharge measurements on either side of the date, would show which block of the record is biased. Earlier modelling studies report similarly high runoff before 2021 at this gauge and at the gauge downstream, so neither block can be assumed correct. Once the cause is dated and quantified, one block can be rescaled rather than permanently qualified — recovering roughly a decade of load estimates.'],
         ['Dissolved phosphorus method after mid-2024', 'Reported dissolved phosphorus exceeds total phosphorus in some samples, which usually means the sample was not filtered. Confirming the laboratory method and the filtration step would either restore those results or date the change cleanly.']
       ],
       needs: [
         ['Discharge at the within-watershed stations', 'The tile outlet, field edges and berm ponds are measured for concentration only. Adding discharge there would convert the only direct pathway evidence the project holds from ratios into contributions, which is the single highest-value addition anywhere in the network.'],
         ['A dated inventory of practices for the whole catchment', 'Berm-scale evidence exists, but without dated records of what was built where, no change in the stream can be matched to work on the land.'],
-        ['A field-checked contributing area', 'The 10.6 km² area is model-delineated. Confirming it on the ground would move yields from exploratory to usable.']
+        ['The flow record at the downstream gauge after 2021', 'If the gauge downstream (GULGUL2) recorded flow after December 2021, comparing the two gauges across the break would show directly which block of the upstream record is biased. The contributing area is no longer the obstacle to yields: the 10.6 km² used here agrees with the 10.5 km² of the 2023 modelling study.']
       ]
     },
     garvey: {
       partner: 'Maitland Valley Conservation Authority',
       checks: [
-        ['The contributing area', 'The 13.4 km² area was delineated here from a 1 m elevation model and has not been field-checked. Confirmation would firm up every per-hectare figure for this watershed.'],
+        ['The contributing area', 'The 13.4 km² area delineated here from a 1 m elevation model agrees within 1% with the 13.3 km² used in the 2023 watershed modelling study. Neither has been checked on the ground; confirmation of the boundary by the authority would close the question.'],
         ['Whether the gauge is heated', 'It is not recorded either way. It matters for how much confidence to place in winter flow, which is when most of the load moves.'],
         ['Dissolved phosphorus method after mid-2024', 'The same laboratory question as at Gully Creek.']
       ],
       needs: [
         ['Soils, land use, tile drainage extent and management records', 'The elevation model, boundary, watercourses, berm inventory, flow, rainfall and chemistry are in hand. These four are what still stand between this watershed and a calibrated model.'],
         ['A comparison or control catchment', 'The dated practice inventory supports a before-and-after look, but with no control there is no basis for a causal claim about what the practices achieved.'],
-        ['Continued dating of new practices', 'The inventory is the reason this is the best site in the network for testing practice effects. Its value depends on staying current.']
+        ['Continued dating of new practices', 'The inventory is the reason this is the best site in the network for testing practice effects. Its value depends on staying current.'],
+        ['Nitrogen management and drainage records', 'Flow-adjusted nitrate has risen over the record, in all samples and in grab samples alone. Records of nitrogen application, crop rotation and new tile drainage in the catchment over the same years would show whether the rise has an identifiable cause.']
       ]
     },
     tricks: {
       partner: 'Ausable Bayfield Conservation Authority',
       checks: [
-        ['Reporting and detection limits for dissolved phosphorus', 'Values sit close to the smallest amount the laboratory can measure, so the trend is sensitive to how non-detects were handled and to any change in the limit over the record. The limits used in each period would let the trend be assessed properly.']
+        ['Reporting and detection limits for dissolved phosphorus', 'Values sit close to the smallest amount the laboratory can measure, so the trend is sensitive to how non-detects were handled and to any change in the limit over the record. The limits used in each period would let the trend be assessed properly.'],
+        ['When and why storm sampling lapsed', 'The storm sampler supplied about a hundred samples a year in the first five years of the record and none in the most recent water years. Trend tests read that change as a decline in suspended solids that grab samples alone do not show. The dates and the reason would let the record be divided cleanly, and resuming storm sampling would restore load-grade estimates.']
       ],
       needs: [
         ['A contributing area and an elevation model', 'Their absence is what makes the runoff ratio, yields and model set-up impossible here, despite this being the longest flow record in the network.'],
@@ -508,7 +510,7 @@ window.HLH_CONTEXT = {
       ],
       needs: [
         ['An elevation model and catchment boundary', 'Only subwatershed polygons exist, which is the main barrier to modelling here.'],
-        ['Sampling in recent years', 'Only five years carry enough samples for an annual load, and the most recent is 2020. Without newer years this watershed drops out of any trend reporting.'],
+        ['Sampling in recent years', 'Under the grading rules applied at every gauge, few water years carry enough samples for an annual load and none of them is recent; the years are listed in the profile above. Without newer years this watershed drops out of any trend reporting.'],
         ['Low-flow and summer samples', 'Storm coverage is good; the quiet end of the range is thin, which skews the picture of ordinary conditions.'],
         ['Practice information', 'None is held for this catchment.']
       ]
@@ -518,6 +520,7 @@ window.HLH_CONTEXT = {
       checks: [
         ['Gauge position and the status of the flow record', 'The position is assumed and all values are provisional. Confirming both, and the status of the period coded suspect from mid-2019 to mid-2021, would change how much of this record can be used.'],
         ['The 40% of 2024 filled by the agency', 'Knowing the method used would say whether that year can carry a load estimate.'],
+        ['The decline in recorded flow', 'Recorded mean flow and low flow decline over the record while rainfall at the gauge does not. The rating-curve revisions and the manual discharge measurements would show whether the stream or the rating has changed; until then a drift in the rating cannot be separated from a change in water quality.'],
         ['Filtered dissolved phosphorus after 2020', 'The filtered series ends in 2020. Whether it stopped or changed method determines if the dissolved fraction can be reported at all for recent years.']
       ],
       needs: [
