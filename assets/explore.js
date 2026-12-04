@@ -553,7 +553,7 @@
       body.appendChild(bars);
       body.appendChild(U.el('div', { class: 'axis-ticks' }, U.el('span', { text: '0%' }), U.el('span', { text: U.fmt(mx / 2) + '% change' }), U.el('span', { text: U.fmt(mx) + '%' })));
       body.appendChild(U.el('p', { class: 'takeaway' }, U.el('strong', { text: 'This basis. ' }), b[2],
-        ' Each bar is the smallest sustained change in ', U.MEASURE[measure].toLowerCase(), ' that this record could reveal. A real change below the bar would not stand out from the year-to-year scatter.',
+        ' Each bar is the smallest sustained change in ', U.measureName(measure), ' that this record could reveal. A real change below the bar would not stand out from the year-to-year scatter.',
         (measure === 'TP' || measure === 'SRP') ? U.el('span', {}, ' The gold bar is the change estimated for the berms, under assumptions set out in the technical report. Where it sits inside a stream’s bar, that stream can neither confirm nor rule out an effect of that size.') : null));
       var numHost = U.el('div'); body.appendChild(numHost);
       U.numbers(numHost, ['Stream', 'Smallest detectable change (%)', 'Years used'], list.map(function (w) { return [w.name, U.fmt(w.detect[measure][basis]), U.fmt(w.detect[measure].years)]; }));

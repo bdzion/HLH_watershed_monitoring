@@ -34,6 +34,9 @@
     'Watershed model set-up and calibration': 'Readiness for watershed model set-up and calibration' };
   var PLAIN = [[/DEM-derived area/g, 'area worked out from an elevation model'], [/area model-delineated/g, 'area taken from an earlier model'], [/area delineated here from the DEM/g, 'area worked out here from an elevation model'], [/1 m DEM/g, 'detailed elevation model'], [/no DEM/g, 'no elevation model'], [/or DEM/g, 'or elevation model'], [/\bDEM\b/g, 'digital elevation model (DEM)'], [/SWAT boundary, 64 subbasins, streams/g, 'an earlier model set-up with boundary, sub-areas, streams'], [/a rating review before calibration/g, 'its gauge checked first'],
     [/flow-concentration relation/g, 'concentration–discharge relation'], [/flow-weighted concentrations hold, loads carry the flow uncertainty/g, 'flow-weighted mean concentrations hold; annual loads carry the flow uncertainty'], [/load years/g, 'years with enough samples'], [/water years/g, 'years'], [/\(km2\)|km2/g, 'km²'], [/storm-sampler/g, 'storm-sampler'], [/the 2021 step/g, 'the 2021 change at the gauge'], [/a step in December 2021/g, 'a change at the gauge in December 2021'], [/before the step/g, 'before that change'], [/contributing area/g, 'contributing drainage area'], [/provisional/g, 'provisional (not yet final)']];
+  /* "Total phosphorus (TP)" reads as "total phosphorus (tp)" if the whole string
+     is lowercased, so drop the acronym when the name runs inside a sentence. */
+  function measureName(k) { return MEASURE[k].replace(/ \(.*\)$/, '').toLowerCase(); }
   function plain(s) { PLAIN.forEach(function (p) { s = s.replace(p[0], p[1]); }); return s.charAt(0).toUpperCase() + s.slice(1); }
   /* The generated watershed summaries are written loosely in places. These are
      phrase-level substitutions only, so any figure or claim the generator
@@ -479,7 +482,7 @@
         ), tracks));
       });
       host.appendChild(box); host.appendChild(el('div', { class: 'axis-ticks trend' }, el('span', { text: 'falling 20% a year' }), el('span', { text: 'no change' }), el('span', { text: 'rising 30% a year' })));
-      var name = MEASURE[k].replace(/ \(.*\)$/, '').toLowerCase(), any = by.detected.length + by.tentative.length + by.unconfirmed.length;
+      var name = measureName(k), any = by.detected.length + by.tentative.length + by.unconfirmed.length;
       var hasId = function (a, id) { return a.some(function (s) { return s.indexOf(id) === 0; }); };
       $('#trend-take').innerHTML = '<strong>How to read it.</strong> The wide bar is the flow-adjusted trend in all samples (a seasonal Kendall test on monthly values, after allowing for discharge and season): the dot is the estimate and the bar its 95% confidence interval. The narrow grey bar beneath repeats the test on grab samples alone, which are unaffected by how often the storm sampler ran. A bar that crosses the black line means no trend detected. A trend is <em>detected</em> where the interval excludes zero, the result survives control of the false discovery rate across the network, and grab samples show the same direction; <em>tentative</em> where grab samples agree but the result does not survive that control; and <em>not confirmed</em> where grab samples alone do not show it. ' +
         (any ? 'For ' + name + ': ' + [['detected', 'detected'], ['tentative', 'tentative'], ['unconfirmed', 'not confirmed by grab samples']].filter(function (c) { return by[c[0]].length; }).map(function (c) { return c[1] + ' at ' + by[c[0]].join(' and '); }).join('; ') + '. No rise or fall shown here is attributed to anything done on the land.' : 'For ' + name + ', no trend is detected at any outlet.') +
@@ -495,11 +498,11 @@
     Object.keys(MEASURE).forEach(function (k) { sm.appendChild(el('option', { value: k, text: MEASURE[k] })); });
     function drawPower() {
       var w = ws(sw.value), k = sm.value, red = sr.value, lag = sl.value; $('#p-red-out').textContent = red + '%';
-      var P = D.power[w.id][k]; if (!P) { $('#p-take').textContent = 'There are too few years of ' + MEASURE[k].toLowerCase() + ' results at ' + w.name + ' to work this out.'; if (charts['c-power']) { charts['c-power'].destroy(); delete charts['c-power']; } return; }
+      var P = D.power[w.id][k]; if (!P) { $('#p-take').textContent = 'There are too few years of ' + measureName(k) + ' results at ' + w.name + ' to work this out.'; if (charts['c-power']) { charts['c-power'].destroy(); delete charts['c-power']; } return; }
       var a = P[red][lag], yrs = a.map(function (v, i) { return i + 2; }), n = need(a, 80);
       chart('c-power', { type: 'line', data: { labels: yrs, datasets: [{ label: 'Chance of seeing the change', data: a, borderColor: w.color, backgroundColor: rgba(w.color, 0.15), fill: true, borderWidth: 3, pointRadius: 0, tension: 0.2 }, { label: 'Reasonably sure (8 chances in 10)', data: yrs.map(function () { return 80; }), borderColor: '#1f2a30', borderDash: [6, 5], borderWidth: 2, pointRadius: 0 }] }, options: { interaction: { mode: 'index', intersect: false }, scales: { x: axis('Years of monitoring after the change begins'), y: axis('Chance of seeing it (%)', { min: 0, max: 100 }) }, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { title: function (t) { return 'After ' + t[0].label + ' years'; }, label: function (c) { return c.dataset.label + ': ' + fmt(c.parsed.y) + '%'; } } } } } });
       var how = lag === '0' ? 'took effect at once' : 'built up over ' + lag + ' years';
-      $('#p-take').innerHTML = '<strong>Answer.</strong> If ' + MEASURE[k].toLowerCase() + ' at ' + w.name + ' fell by ' + red + '% and the change ' + how + ', ' + (n ? 'it would take about <strong>' + n + ' years</strong> of continued monitoring to be reasonably sure of seeing it.' : 'even <strong>40 years</strong> of monitoring would not be enough to be reasonably sure of seeing it.') + ' The smallest change this record could show, over the ' + fmt(w.detect[k].years) + ' years used here, is about ' + fmt(w.detect[k].strength) + '%.' + (w.indicative ? ' This stream has few well-sampled years, so treat the answer as a rough guide.' : '');
+      $('#p-take').innerHTML = '<strong>Answer.</strong> If ' + measureName(k) + ' at ' + w.name + ' fell by ' + red + '% and the change ' + how + ', ' + (n ? 'it would take about <strong>' + n + ' years</strong> of continued monitoring to be reasonably sure of seeing it.' : 'even <strong>40 years</strong> of monitoring would not be enough to be reasonably sure of seeing it.') + ' The smallest change this record could show, over the ' + fmt(w.detect[k].years) + ' years used here, is about ' + fmt(w.detect[k].strength) + '%.' + (w.indicative ? ' This stream has few well-sampled years, so treat the answer as a rough guide.' : '');
     }
     [sw, sm, sr, sl].forEach(function (e) { e.addEventListener('input', drawPower); e.addEventListener('change', drawPower); }); sw.value = 'garvey'; sr.value = 30; sl.value = '10'; drawPower();
     /* expected against detectable */
@@ -598,7 +601,7 @@
     window.HLHUI = {
       D: D, CTX: CTX, $: $, $$: $$, el: el, fmt: fmt, signed: signed, range: range, chart: chart, axis: axis,
       numbers: numbers, ws: ws, chemWs: chemWs, flowWs: flowWs, rgba: rgba, short: short, need: need,
-      plain: plain, question: question, analysis: analysis, summary: summary, charts: charts,
+      plain: plain, question: question, measureName: measureName, analysis: analysis, summary: summary, charts: charts,
       MEASURE: MEASURE, UNIT: UNIT, STATUS: STATUS, MONTHS: MONTHS, allTerms: allTerms
     };
     var page = document.body.getAttribute('data-page'), run = { home: home, watersheds: watersheds, compare: compare, change: change, data: data, glossary: glossary }[page];

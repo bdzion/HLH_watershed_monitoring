@@ -358,7 +358,7 @@ window.HLH_CONTEXT = {
     { term: 'Pathway', meaning: 'The route water and the material it carries take from the land to the stream: over the surface, through tile drains, through shallow groundwater, or from the channel itself. Which pathway dominates decides which practices can work.' },
     { term: 'Provincial Water Quality Objective (PWQO)', meaning: 'An Ontario objective for water quality. The interim objective used here is 0.03 mg/L of total phosphorus for rivers and streams, intended to protect against nuisance plant and algae growth. It is an objective, not an enforceable limit, and it was not written for storm-event samples.' },
     { term: 'Saturation-excess runoff', meaning: 'Runoff that happens because the soil is already full of water, rather than because rain is falling faster than it can soak in. It is the usual way runoff is generated on this landscape, and it means runoff depends on how wet the ground already was.' },
-    { term: 'Storm-event dominance', meaning: 'When most of the yearly load leaves in a small fraction of the time. Here the highest 10% of flows carry 64% to 89% of the phosphorus load, so a sampling programme that misses storms misses the load.' }
+    { term: 'Storm-event dominance', meaning: 'When most of the yearly load leaves in a small fraction of the time. Here the highest 10% of flows carry 62% to 90% of the phosphorus load, so a sampling programme that misses storms misses the load.' }
   ],
 
   /* ------------------------------------------------------------------ *
