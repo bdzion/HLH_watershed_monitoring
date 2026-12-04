@@ -54,6 +54,17 @@
      'The flow signatures and yields are therefore reported separately for water years $1, and are not combined. The annual load chart still shows every year, including the one the step falls in, so the bars either side of it rest on different flow bases.']
   ];
   function phrase(s) { PHRASE.forEach(function (p) { s = String(s).replace(p[0], p[1]); }); return s; }
+  /* How much the annual flow-weighted concentration already moves between years
+     with no management change at all. This is what sets the detection threshold,
+     so the figure states it beside each bar rather than leaving the reader to
+     wonder where the threshold came from. */
+  function swing(w) {
+    var v = (w.loads || []).filter(function (r) { return r.grade === 'A' && r.strength != null; })
+      .map(function (r) { return r.strength; });
+    if (v.length < 3) return '';
+    var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+    return 'annual values already range ' + fmt(lo, 2) + '\u2013' + fmt(hi, 2) + ' mg/L across ' + v.length + ' years, a factor of ' + fmt(hi / lo, 1);
+  }
   function plain(s) { PLAIN.forEach(function (p) { s = s.replace(p[0], p[1]); }); return s.charAt(0).toUpperCase() + s.slice(1); }
   /* The generated watershed summaries are written loosely in places. These are
      phrase-level substitutions only, so any figure or claim the generator
@@ -219,6 +230,19 @@
       garveyNitrate: signed(g.trends.NIT.est, 1) + '% a year', gullyBefore: fmt(D.flags.gully_before) + '%', gullyAfter: fmt(D.flags.gully_after) + '%', phosBefore: fmt(D.flags.phosphate_before) + '%', phosAfter: fmt(D.flags.phosphate_after) + '%',
       waterExplains: fmt(D.facts.garvey_load_explained_by_water) + '%', stormExplains: fmt(D.facts.storm_size_explains_tp) + '%', wsExplainsNitrate: fmt(D.facts.watershed_explains_nitrate) + '%', stormsInModel: fmt(D.facts.storms_in_model), coldRunoff: fmt(D.facts.garvey_cold_runoff) + '%', warmRunoff: fmt(D.facts.garvey_warm_runoff) + '%',
       bermCount: fmt(D.berms.count), waterways: fmt(D.berms.waterways), treated: fmt(D.berms.treated_share) + '%', treatedAll: fmt(D.berms.treated_share_all) + '%', bermPairs: fmt(D.berms.pairs), bermInside: signed(D.berms.inside_change, 0) + '%', practicesFirst: fmt(D.facts.practices_first), practicesLast: fmt(D.facts.practices_last), gullyDpLate: fmt(D.facts.gully_dp_late) + '%',
+      /* the widest year-to-year swing in annual flow-weighted phosphorus across
+         the load-grade years of any stream: what a practice effect has to beat */
+      tpSwing: (function () {
+        var best = 0;
+        c.forEach(function (w) {
+          var v = (w.loads || []).filter(function (r) { return r.grade === 'A' && r.strength != null; })
+            .map(function (r) { return r.strength; });
+          if (v.length < 3) return;
+          var r = Math.max.apply(null, v) / Math.min.apply(null, v);
+          if (r > best) best = r;
+        });
+        return best ? fmt(best, 1) : '\u2013';
+      })(),
       dpSetAside: fmt(c.reduce(function (n, w) { return n + dpState(w).setAside; }, 0)),
       /* only the streams that actually lost a year to this; South Pine River has
          set-aside results too but its record ends in 2020 for other reasons, and
@@ -333,7 +357,7 @@
         var hrs = []; for (var i = -24; i <= 72; i++) hrs.push(i);
         var ds = flowWs().filter(function (o) { return o.id !== w.id; }).map(function (o) { return { label: o.name, data: o.peak[mode], borderColor: '#c3ccd1', borderWidth: 1.5, pointRadius: 0, tension: 0.25 }; });
         ds.push({ label: w.name, data: w.peak[mode], borderColor: w.color, backgroundColor: rgba(w.color, 0.12), borderWidth: 3.5, pointRadius: 0, tension: 0.25, fill: true });
-        chart('c-storm', { type: 'line', data: { labels: hrs, datasets: ds }, options: { interaction: { mode: 'index', intersect: false }, scales: { x: axis('Hours from the storm peak', { ticks: { callback: function (v, i) { return hrs[i] % 12 === 0 ? hrs[i] : ''; }, autoSkip: false, maxRotation: 0 } }), y: axis('Flow as % of the peak', { min: 0, max: 105 }) }, plugins: { legend: { display: false }, tooltip: { callbacks: { title: function (t) { return t[0].label + ' hours from the peak'; }, label: function (c) { return c.dataset.label + ': ' + fmt(c.parsed.y) + '% of peak'; } } } } } });
+        chart('c-storm', { type: 'line', data: { labels: hrs, datasets: ds }, options: { interaction: { mode: 'index', intersect: false }, scales: { x: axis('Hours from the storm peak', { ticks: { callback: function (v, i) { return hrs[i] % 12 === 0 ? hrs[i] : ''; }, autoSkip: false, maxRotation: 0 } }), y: axis('Flow as % of the peak', { min: 0, max: 100 }) }, plugins: { legend: { display: false }, tooltip: { callbacks: { title: function (t) { return t[0].label + ' hours from the peak'; }, label: function (c) { return c.dataset.label + ': ' + fmt(c.parsed.y) + '% of peak'; } } } } } });
         tk.innerHTML = '<strong>What it shows.</strong> One day after the peak, flow at ' + w.name + ' is at about ' + fmt(w.peak[mode][48]) + '% of the peak' + (mode === 'all' ? ' (median of ' + fmt(w.peak.n) + ' storms).' : ' in its ten largest storms.');
       }
       draw();
@@ -344,7 +368,7 @@
         var m = el('div', {});
         [['Samples above the Ontario objective for phosphorus (0.03 mg/L)', s.tp_over], ['Samples above the federal guideline for nitrate (3 mg N/L)', s.nitrate_over], ['Phosphorus leaving between November and April', s.tp_nov_apr], ['Share of the phosphorus that is dissolved (ready for algae to use)', s.dissolved_share]].forEach(function (r) { m.appendChild(el('div', { style: 'margin-bottom:16px' }, el('strong', { text: fmt(r[1]) + '%' }), el('span', { text: ' – ' + r[0] }), el('div', { class: 'meter', role: 'img', 'aria-label': r[0] + ': ' + fmt(r[1]) + ' percent' }, el('span', { style: 'width:' + r[1] + '%;background:' + w.color })))); });
         m.appendChild(el('p', { class: 'muted small', text: 'Most samples are taken during storms, so these shares describe storm water more than an ordinary day. Between storms total phosphorus is typically ' + fmt(s.tp_low, 3) + ' mg/L; in the highest flows ' + fmt(s.tp_high, 3) + ' mg/L.' + ((s.tp_over_grab !== undefined && s.tp_over_grab !== null) ? ' In the ' + fmt(s.grab_samples) + ' routine grab samples alone, ' + fmt(s.tp_over_grab) + '% exceed the phosphorus objective and ' + fmt(s.nitrate_over_grab) + '% the nitrate guideline; their median total phosphorus is ' + fmt(s.tp_grab_median, 3) + ' mg/L.' : '') }));
-        two.appendChild(fig('How the nutrients in the water compare with guidelines', 'Four simple shares for this stream.', m));
+        two.appendChild(fig('Four shares that summarise this outlet', 'How often concentrations exceeded each guideline value, when in the year the phosphorus left, and how much of it was already in dissolved form. Each bar is a percentage of its own total: the first two of the samples taken, the third of the annual phosphorus load, the fourth of the phosphorus in it.', m));
       }
       out.appendChild(two);
       /* concentration distributions and detectability, filled by assets/explore.js */
@@ -393,7 +417,7 @@
           (dps.lostYears.length ? 'Too few survive to split the load for the ' + list(dps.lostYears) + ' water ' + (dps.lostYears.length > 1 ? 'years' : 'year') + ' (October to September), so the chart below shows ' + (dps.lostYears.length > 1 ? 'those years' : 'that year') + ' as one undivided bar: the total is measured, the split is unknown rather than zero. ' : '') +
           '<a href="data.html#flags">What the check is, and why it fails &rarr;</a>' }));
       }
-      if (w.periods) out.appendChild(el('div', { style: 'margin-top:20px' }, fig('Years used in the analysis', 'Water years run from October to September and are graded by one set of rules at every gauge. A year carries flow statistics only if at least 90% of its hours were measured. It carries a load-grade estimate only with at least 20 results spread over 8 months and 4 sampled runoff events, and an indicative one with at least 12 results over 6 months.', periodsTable(w))));
+      if (w.periods) out.appendChild(el('div', { style: 'margin-top:20px' }, fig('Years used in the analysis', 'Water years run from October to September and are graded by one set of rules at every gauge. A year carries flow statistics only if at least 90% of its hours were measured. Two further thresholds decide whether its load can be estimated, because most of the annual load passes during a few storms: a load-grade year needs at least 20 results, spread across at least 8 different months and covering at least 4 separate runoff events, so that the high-flow part of the year is actually sampled rather than inferred. A year that falls short of that but still holds at least 12 results across 6 months is indicative: its total is informative but carries a wider uncertainty. A year meeting neither has no load reported.', periodsTable(w))));
       out.appendChild(el('div', { style: 'margin-top:20px' }, fig('What was measured, year by year', 'Each column is a calendar year (the last two digits). Blue rows show how complete the rain and flow records are; orange rows count the water samples with a usable result.', el('div', {}, coverageGrid(w), covNote))));
       var sup = el('ul', { class: 'suplist' });
       w.support.forEach(function (x) {
@@ -443,7 +467,7 @@
     function drawShapes() {
       bA.setAttribute('aria-pressed', mode === 'all' ? 'true' : 'false'); bT.setAttribute('aria-pressed', mode === 'top10' ? 'true' : 'false');
       var hrs = []; for (var i = -24; i <= 72; i++) hrs.push(i);
-      chart('c-shapes', { type: 'line', data: { labels: hrs, datasets: flowWs().map(function (w) { return { label: w.name, data: w.peak[mode], borderColor: w.color, backgroundColor: w.color, borderWidth: 2.5, pointRadius: 0, tension: 0.25 }; }) }, options: { interaction: { mode: 'index', intersect: false }, scales: { x: axis('Hours from the storm peak', { ticks: { callback: function (v, i) { return hrs[i] % 12 === 0 ? hrs[i] : ''; }, autoSkip: false, maxRotation: 0 } }), y: axis('Flow as % of the peak', { min: 0, max: 105 }) }, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { title: function (t) { return t[0].label + ' hours from the peak'; }, label: function (c) { return c.dataset.label + ': ' + fmt(c.parsed.y) + '%'; } } } } } });
+      chart('c-shapes', { type: 'line', data: { labels: hrs, datasets: flowWs().map(function (w) { return { label: w.name, data: w.peak[mode], borderColor: w.color, backgroundColor: w.color, borderWidth: 2.5, pointRadius: 0, tension: 0.25 }; }) }, options: { interaction: { mode: 'index', intersect: false }, scales: { x: axis('Hours from the storm peak', { ticks: { callback: function (v, i) { return hrs[i] % 12 === 0 ? hrs[i] : ''; }, autoSkip: false, maxRotation: 0 } }), y: axis('Flow as % of the peak', { min: 0, max: 100 }) }, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { title: function (t) { return t[0].label + ' hours from the peak'; }, label: function (c) { return c.dataset.label + ': ' + fmt(c.parsed.y) + '%'; } } } } } });
     }
     bA.addEventListener('click', function () { mode = 'all'; drawShapes(); }); bT.addEventListener('click', function () { mode = 'top10'; drawShapes(); }); drawShapes();
     /* one real storm */
@@ -531,7 +555,7 @@
     /* expected against detectable */
     var eb = $('#expected-bars'), solid = chemWs().filter(function (w) { return !w.indicative; }), scale = 50;
     eb.appendChild(el('div', { class: 'row' }, el('div', {}, el('strong', { text: 'Change estimated for the berms built in Garvey Glenn' })), el('div', { class: 'range-track' }, el('div', { class: 'range-fill', style: 'background:#c98a1b;left:' + (100 * D.berms.expected_low / scale) + '%;width:' + (100 * (D.berms.expected_high - D.berms.expected_low) / scale) + '%', text: fmt(D.berms.expected_low) + '–' + fmt(D.berms.expected_high) + '%' }))));
-    solid.forEach(function (w) { eb.appendChild(el('div', { class: 'row' }, el('div', {}, el('strong', { text: 'Changes smaller than this stay hidden at ' + w.name })), el('div', { class: 'range-track' }, el('div', { class: 'range-fill', style: 'background:' + rgba(w.color, 0.85) + ';left:0;width:' + (100 * w.detect.TP.strength / scale) + '%', text: 'below ' + fmt(w.detect.TP.strength) + '%' })))); });
+    solid.forEach(function (w) { eb.appendChild(el('div', { class: 'row' }, el('div', {}, el('strong', { text: 'Changes smaller than this stay hidden at ' + w.name }), el('span', { class: 'row-why', text: swing(w) })), el('div', { class: 'range-track' }, el('div', { class: 'range-fill', style: 'background:' + rgba(w.color, 0.85) + ';left:0;width:' + (100 * w.detect.TP.strength / scale) + '%', text: 'below ' + fmt(w.detect.TP.strength) + '%' })))); });
     eb.appendChild(el('div', { class: 'axis-ticks' }, el('span', { text: '0%' }), el('span', { text: '25% lower phosphorus' }), el('span', { text: '50%' })));
     /* sampling design */
     var names = { 'monthly': 'One bottle a month', 'biweekly': 'Every two weeks', 'weekly': 'Every week', 'monthly + 6 events': 'Monthly plus six storms' }, order = ['monthly', 'biweekly', 'weekly', 'monthly + 6 events'], wsn = []; D.design.forEach(function (r) { if (wsn.indexOf(r.watershed) < 0) wsn.push(r.watershed); });

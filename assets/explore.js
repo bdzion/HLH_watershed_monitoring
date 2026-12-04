@@ -469,7 +469,12 @@
           U.el('span', { class: 'sbs-bar', style: 'background:' + w.color }),
           U.el('h3', {}, U.el('a', { href: 'watersheds.html#' + w.id, text: w.name })),
           U.el('p', { class: 'sbs-meta', text: w.partner_full }),
-          U.el('p', { style: 'margin:0 0 10px' }, U.el('span', { class: 'chip neutral', text: U.phrase(w.strength) })),
+          (function () {
+            var bits = U.phrase(w.strength).split(/;\s*/);
+            return U.el('p', { class: 'sbs-label' },
+              U.el('span', { class: 'chip neutral', text: bits[0] }),
+              bits.length > 1 ? U.el('span', { class: 'sbs-label-note', text: bits.slice(1).join('; ') }) : null);
+          })(),
           U.el('p', { class: 'small sbs-sum', text: U.summary(w.summary) }));
         if (w.cautions && w.cautions.length) {
           card.appendChild(U.el('details', { class: 'sbs-caution' },
@@ -573,7 +578,7 @@
 
     host.appendChild(U.el('figure', { class: 'figure', style: 'margin-top:20px' },
       U.el('h3', {}, 'Concentration distribution'),
-      U.el('p', { class: 'how', text: 'Percentiles of the sampled concentrations, and the flow-weighted mean concentration (FWMC). The last column is not an average of the samples: every sample is weighted by the discharge at the time it was taken, so it describes all the water that passed rather than all the bottles that were filled.' }),
+      U.el('p', { class: 'how', text: 'Percentiles of the sampled concentrations, and the flow-weighted mean concentration (FWMC). The last column is not an average of the samples: every sample is weighted by the discharge at the time it was taken, so the result represents all the water that has passed rather than the bottles that were filled.' }),
       U.el('div', { class: 'table-scroll' }, tbl),
       U.el('p', { class: 'takeaway' }, U.el('strong', { text: 'How to read it. ' }),
         'The ', term('flow-weighted mean concentration', 'Flow-weighted mean concentration'),
@@ -727,6 +732,7 @@
         '<path d="M700 215 L724 246 L760 250 L790 250 L790 262 L700 240 Z" fill="#8ec4dd"/>' +
         '<text x="742" y="285" text-anchor="middle" font-size="13" font-weight="700" fill="#17556b">Stream</text>' +
         '<text x="742" y="301" text-anchor="middle" font-size="11" fill="#17556b">gauge here</text>' +
+        '<line x1="742" y1="246" x2="742" y2="272" stroke="#17556b" stroke-width="1.5"/>' +
         '<circle cx="742" cy="240" r="6" fill="#fff" stroke="#0f3d4c" stroke-width="2.5"/>' +
         /* berm across the draw */
         '<path d="M470 172 L506 160 L512 176 L476 188 Z" fill="#6b8f4e"/>' +
@@ -734,8 +740,8 @@
         '<text x="492" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#3f5a2c">Berm</text>' +
         '<text x="432" y="206" text-anchor="middle" font-size="11" fill="#2a627f">ponded runoff</text>' +
         /* tile line */
-        '<line x1="70" y1="196" x2="690" y2="268" stroke="#6b5f4a" stroke-width="7" stroke-dasharray="16 9"/>' +
-        '<text x="200" y="228" font-size="12" font-weight="700" fill="#5d5340">Tile drain</text>' +
+        '<line x1="70" y1="196" x2="700" y2="243" stroke="#6b5f4a" stroke-width="7" stroke-dasharray="16 9"/>' +
+        '<text x="200" y="222" font-size="12" font-weight="700" fill="#5d5340">Tile drain</text>' +
         /* ---- pathway arrows: the thicker and more solid the arrow, the more of the
                selected constituent that route carries ---- */
         /* surface pathway: down the slope, into the berm, out of the berm, to the stream */
@@ -746,10 +752,12 @@
         '<text x="170" y="96" font-size="13" font-weight="700" fill="#a84a00">Over the surface</text>' +
         /* tile pathway: down through the soil into the tile, then along it to the stream */
         '<g opacity="' + op(c.tile) + '">' +
-        '<path d="M120 150 L124 186" fill="none" stroke="#0072b2" stroke-width="' + Math.max(2.5, wt(c.tile) - 4) + '" stroke-linecap="round"/>' +
-        '<path d="M300 172 L306 204" fill="none" stroke="#0072b2" stroke-width="' + Math.max(2.5, wt(c.tile) - 4) + '" stroke-linecap="round"/>' +
-        '<path d="M470 202 L478 234" fill="none" stroke="#0072b2" stroke-width="' + Math.max(2.5, wt(c.tile) - 4) + '" stroke-linecap="round"/>' +
-        '<path d="M96 200 L684 268" fill="none" stroke="#0072b2" stroke-width="' + wt(c.tile) + '" stroke-linecap="round" marker-end="url(#ar-t)"/>' +
+        '<path d="M120 150 L124 200" fill="none" stroke="#0072b2" stroke-width="' + Math.max(2.5, wt(c.tile) - 4) + '" stroke-linecap="round"/>' +
+        '<path d="M300 172 L306 214" fill="none" stroke="#0072b2" stroke-width="' + Math.max(2.5, wt(c.tile) - 4) + '" stroke-linecap="round"/>' +
+        '<path d="M470 202 L478 226" fill="none" stroke="#0072b2" stroke-width="' + Math.max(2.5, wt(c.tile) - 4) + '" stroke-linecap="round"/>' +
+        '<path d="M96 200 L672 238" fill="none" stroke="#0072b2" stroke-width="' + wt(c.tile) + '" stroke-linecap="round" marker-end="url(#ar-t)"/>' +
+        '<circle cx="702" cy="243" r="5.5" fill="#0072b2" stroke="#f4f8fa" stroke-width="2"/>' +
+        '<text x="702" y="268" text-anchor="middle" font-size="11" font-weight="700" fill="#005b8f">tile outlet</text>' +
         '</g>' +
         '<text x="330" y="330" font-size="13" font-weight="700" fill="#005b8f">Down through the soil, then along the tile — in hours, not weeks</text>' +
         /* channel pathway: banks and bed into the flow */
