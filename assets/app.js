@@ -624,7 +624,7 @@
     window.HLHUI = {
       D: D, CTX: CTX, $: $, $$: $$, el: el, fmt: fmt, signed: signed, range: range, chart: chart, axis: axis,
       numbers: numbers, ws: ws, chemWs: chemWs, flowWs: flowWs, rgba: rgba, short: short, need: need,
-      plain: plain, phrase: phrase, question: question, measureName: measureName, analysis: analysis, summary: summary, charts: charts,
+      plain: plain, phrase: phrase, list: list, question: question, measureName: measureName, analysis: analysis, summary: summary, charts: charts,
       MEASURE: MEASURE, UNIT: UNIT, STATUS: STATUS, MONTHS: MONTHS, allTerms: allTerms
     };
     var page = document.body.getAttribute('data-page'), run = { home: home, watersheds: watersheds, compare: compare, change: change, data: data, glossary: glossary }[page];
