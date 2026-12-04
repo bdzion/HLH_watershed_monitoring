@@ -578,7 +578,7 @@
 
     host.appendChild(U.el('figure', { class: 'figure', style: 'margin-top:20px' },
       U.el('h3', {}, 'Concentration distribution'),
-      U.el('p', { class: 'how', text: 'Percentiles of the sampled concentrations, and the flow-weighted mean concentration (FWMC). The last column is not an average of the samples: every sample is weighted by the discharge at the time it was taken, so the result represents all the water that has passed rather than the bottles that were filled.' }),
+      U.el('p', { class: 'how', text: 'Percentiles of the sampled concentrations, and the flow-weighted mean concentration (FWMC). The last column is not an average of the samples: every sample is weighted by the discharge at the time it was taken, so results are representative of all the water that has passed, rather than the bottles that were filled.' }),
       U.el('div', { class: 'table-scroll' }, tbl),
       U.el('p', { class: 'takeaway' }, U.el('strong', { text: 'How to read it. ' }),
         'The ', term('flow-weighted mean concentration', 'Flow-weighted mean concentration'),
