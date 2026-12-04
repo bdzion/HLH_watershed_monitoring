@@ -301,7 +301,11 @@
     function fig(title, how, body) { return el('figure', { class: 'figure' }, el('h3', { text: title }), el('p', { class: 'how', text: how }), body); }
     function render(w) {
       out.innerHTML = '';
-      out.appendChild(el('div', { style: 'margin-bottom:22px' }, el('span', { class: 'eyebrow', text: w.partner_full + (w.station ? ' · gauge ' + w.station : '') }), el('h2', { text: w.name, style: 'color:' + (w.id === 'shashawandah' ? 'var(--lake)' : w.color) }), el('p', {}, el('span', { class: 'chip neutral', text: phrase(w.strength) })), el('p', { class: 'section-intro', text: summary(w.summary) })));
+      out.appendChild(el('div', { style: 'margin-bottom:22px' }, el('span', { class: 'eyebrow', text: w.partner_full + (w.station ? ' · gauge ' + w.station : '') }), el('h2', { text: w.name, style: 'color:' + (w.id === 'shashawandah' ? 'var(--lake)' : w.color) }), el('p', { class: 'ws-label' }, (function () {
+        var bits = phrase(w.strength).split(/;\s*/), out = [el('span', { class: 'chip neutral', text: bits[0] })];
+        if (bits.length > 1) out.push(el('span', { class: 'ws-label-note', text: bits.slice(1).join('; ') }));
+        return out;
+      })()), el('p', { class: 'section-intro', text: summary(w.summary) })));
       var s = w.stats, tiles = el('div', { class: 'grid c4', style: 'margin-bottom:24px' });
       tiles.appendChild(stat(w.area_gauge ? fmt(w.area_gauge, 1) + ' km²' : 'Not mapped', 'Land draining to the gauge', w.area_gauge ? 'The area whose water passes the gauge.' : 'Needed before amounts per hectare can be given.'));
       tiles.appendChild(stat(w.flow_record.replace('-', '–'), 'Flow measured', fmt(w.flow_years) + ' complete years, recorded every few minutes.'));
@@ -314,7 +318,9 @@
         tiles.appendChild(stat(fmt(s.tp_top10) + '%', 'of the phosphorus load is delivered in the highest 10% of flows', 'The five biggest storms of a year carry about ' + fmt(s.top5_storms) + '%.'));
       }
       out.appendChild(tiles);
-      if (w.periods && w.periods.headline) out.appendChild(el('p', { class: 'callout', style: 'margin:0 0 24px', html: '<strong>Which years these figures describe.</strong> The flow record at this gauge has a break in December 2021. Figures on this page that depend on discharge &mdash; the hydrological signature, flow-weighted mean concentrations and load shares &mdash; describe ' + w.periods.headline.charAt(0).toLowerCase() + w.periods.headline.slice(1) + ', the longer of the two blocks. Both blocks are set side by side under &ldquo;Years used in the analysis&rdquo;.' }));
+      if (w.periods && w.periods.headline) out.appendChild(el('p', { class: 'scope-note', html:
+        'Figures above that depend on discharge describe ' + w.periods.headline.charAt(0).toLowerCase() + w.periods.headline.slice(1) +
+        '. <a href="#ws-partner">Why, and what is being checked with ' + (w.partner || 'the authority') + ' &rarr;</a>' }));
       /* hydrological signature panel, filled by assets/explore.js */
       out.appendChild(el('div', { id: 'ws-sig' }));
       /* typical storm */
