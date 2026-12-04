@@ -348,6 +348,112 @@
     ];
   }
 
+
+  /* Are the five records comparable? They are not the same length, so this reads
+     the grades out of the load series: how many load-grade (A) years each stream
+     contributes, which years every stream shares, and whether restricting the
+     comparison to those years changes the ordering. Nothing is hard-coded. */
+  function commonPeriod(host) {
+    var all = U.chemWs().filter(function (w) { return w.loads && w.loads.length; });
+    if (all.length < 2) return;
+    var A = {}, AB = {};
+    all.forEach(function (w) {
+      A[w.id] = w.loads.filter(function (r) { return r.grade === 'A'; }).map(function (r) { return r.year; });
+      AB[w.id] = w.loads.map(function (r) { return r.year; });
+    });
+    function shared(map) {
+      var sets = all.map(function (w) { return map[w.id]; });
+      return sets[0].filter(function (y) { return sets.every(function (s) { return s.indexOf(y) >= 0; }); }).sort();
+    }
+    var bothGrades = shared(AB), loadGrade = shared(A);
+    if (!bothGrades.length) return;
+    var lo = bothGrades[0], hi = bothGrades[bothGrades.length - 1];
+
+    var tb = U.el('table', { class: 'sbs' },
+      U.el('thead', {}, U.el('tr', {},
+        U.el('th', { class: 'rowlab', scope: 'col', text: 'Watershed' }),
+        U.el('th', { scope: 'col', text: 'Load-grade years' }),
+        U.el('th', { scope: 'col', text: 'With indicative years' }),
+        U.el('th', { scope: 'col', text: 'Flow-weighted TP (mg/L)' }),
+        U.el('th', { scope: 'col', text: 'Over ' + lo + '\u2013' + hi + ' only' }))),
+      U.el('tbody', {}, all.map(function (w) {
+        var c = w.loads.filter(function (r) { return bothGrades.indexOf(r.year) >= 0 && r.strength != null; });
+        /* the headline column is the site's own figure, so this table cannot
+           disagree with the rest of the page; where a record is split into
+           blocks that figure covers the block the profile reports */
+        var a = w.stats ? w.stats.tp_strength : null;
+        var b = c.length ? c.reduce(function (n, r) { return n + r.strength; }, 0) / c.length : null;
+        return U.el('tr', {},
+          U.el('th', { class: 'rowlab', scope: 'row' }, U.el('span', { class: 'dot', style: 'background:' + w.color }), U.el('span', { text: w.name })),
+          U.el('td', { text: String(A[w.id].length) }),
+          U.el('td', { text: String(AB[w.id].length) }),
+          U.el('td', { text: a === null ? '\u2013' : a.toFixed(2) }),
+          U.el('td', { text: b === null ? '\u2013' : b.toFixed(2) }));
+      })));
+
+    /* does restricting to the shared years move the ordering? */
+    function order(sel) {
+      return all.map(function (w) {
+        var rows = w.loads.filter(sel).filter(function (r) { return r.strength != null; });
+        if (!rows.length) return null;
+        var v = rows.map(function (r) { return r.strength; }).sort(function (a, b) { return a - b; });
+        var m = Math.floor(v.length / 2);
+        return { id: w.id, name: w.name, v: v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2 };
+      }).filter(Boolean).sort(function (x, y) { return y.v - x.v; }).map(function (x) { return x.id; });
+    }
+    var blocked = all.filter(function (w) { return w.periods && w.periods.blocks && w.periods.blocks.length > 1; })
+      .map(function (w) { return w.name; });
+    var oAll = order(function (r) { return r.grade === 'A'; });
+    var oCommon = order(function (r) { return bothGrades.indexOf(r.year) >= 0; });
+    var same = oAll.length === oCommon.length && oAll.every(function (id, i) { return id === oCommon[i]; });
+
+    host.innerHTML = '';
+    host.appendChild(U.el('figure', { class: 'figure' },
+      U.el('h3', { text: 'What each record contributes' }),
+      U.el('p', { class: 'how', html: 'A <strong>load-grade</strong> year holds enough samples, spread across enough months and events, for an annual load to be estimated; an <strong>indicative</strong> year falls short of that but is still informative. The last column repeats the flow-weighted concentration using only ' + (bothGrades.length === 1 ? 'the single year' : 'the ' + bothGrades.length + ' years') + ' every stream has in common.' }),
+      U.el('div', { class: 'scroll-x' }, tb),
+      blocked.length ? U.el('p', { class: 'muted small', style: 'margin:10px 0 0', html:
+        'The flow-weighted figure for ' + U.list(blocked) + ' covers the block its profile reports, not the whole record: its flow record is split and the two sides rest on different bases.' }) : null,
+      U.el('p', { class: 'takeaway', html: '<strong>What it shows.</strong> ' +
+        (loadGrade.length ? 'Only water year ' + loadGrade.join(', ') + ' is load-grade at every outlet, and water years ' + lo + '\u2013' + hi + ' are load-grade or indicative at all five, so those are the years the five records genuinely share. '
+                          : 'No single year is load-grade at every outlet; water years ' + lo + '\u2013' + hi + ' are the years all five records cover at some grade. ') +
+        (same ? 'Restricting the comparison to them leaves the ranking of the watersheds unchanged, which means the differences on this page are differences between watersheds rather than between the years each record happens to cover.'
+              : 'Restricting the comparison to them changes the ranking, so the differences on this page partly reflect the years each record covers and should be read with that in mind.') }))); 
+    rendered();
+  }
+
+  /* Concentration-discharge behaviour: the slope b of ln(concentration) on
+     ln(discharge), with the near-chemostatic band marked. */
+  function cqPanel(host) {
+    var all = U.chemWs().filter(function (w) { return w.cq; });
+    if (!all.length) return;
+    var ms = ['TP', 'SRP', 'TSS', 'NIT'];
+    var tb = U.el('table', { class: 'sbs' },
+      U.el('thead', {}, U.el('tr', {}, [U.el('th', { class: 'rowlab', scope: 'col', text: 'Watershed' })].concat(
+        ms.map(function (m) { return U.el('th', { scope: 'col', text: U.MEASURE[m] }); })))),
+      U.el('tbody', {}, all.map(function (w) {
+        return U.el('tr', {}, [U.el('th', { class: 'rowlab', scope: 'row' },
+          U.el('span', { class: 'dot', style: 'background:' + w.color }), U.el('span', { text: w.name }))].concat(
+          ms.map(function (m) {
+            var c = w.cq[m];
+            if (!c || c.b === null || c.b === undefined) return U.el('td', { text: '\u2013' });
+            var chemo = Math.abs(c.b) < 0.1;
+            return U.el('td', { class: chemo ? 'chemo' : '' },
+              U.el('span', { text: c.b.toFixed(2) }),
+              U.el('span', { class: 'cq-r2', text: ' r\u00b2 ' + c.r2.toFixed(2) }),
+              chemo ? U.el('span', { class: 'cq-flag', text: 'chemostatic' }) : null);
+          })));
+      })));
+    host.innerHTML = '';
+    host.appendChild(U.el('figure', { class: 'figure' },
+      U.el('h3', { text: 'Concentration\u2013discharge slopes' }),
+      U.el('p', { class: 'how', html: 'Slope <em>b</em> of ln(concentration) on ln(discharge), with the coefficient of determination beside it. A slope below 0.1 in absolute value is marked as near-chemostatic.' }),
+      U.el('div', { class: 'scroll-x' }, tb),
+      U.el('p', { class: 'takeaway', html: '<strong>What it shows.</strong> Phosphorus and sediment are mobilised by runoff at every outlet: concentrations rise with discharge everywhere. Nitrate separates the streams instead \u2014 near-chemostatic where it is delivered steadily through tile drains and shallow groundwater, and rising with discharge where summer baseflow is depleted in nitrate. <strong>A low slope is not a weak response.</strong> At Garvey Glenn the low phosphorus slope reflects the very wide range of discharge there rather than an unresponsive stream: concentrations are already elevated at moderate flow.' }),
+      U.el('p', { class: 'muted small', style: 'margin-top:8px', text: 'The technical report gives the 95% interval on each slope; only the slope and its fit are carried here.' })));
+    rendered();
+  }
+
   function sideBySide(host) {
     function draw() {
       var list = selected().filter(function (w) { return w.stats; });
@@ -934,6 +1040,8 @@
       var sig = U.$('#signature-matrix'); if (sig) signatureMatrix(sig);
       var dist = U.$('#dist-box'), distPick = U.$('#dist-measure'); if (dist && distPick) distributions(dist, distPick);
       var sea = U.$('#season-box'); if (sea) seasonality(sea);
+      var cp = U.$('#common-period'); if (cp) commonPeriod(cp);
+      var cq = U.$('#cq-panel'); if (cq) cqPanel(cq);
       var sbs = U.$('#sbs-box'); if (sbs) sideBySide(sbs);
     },
     pathways: function () {
