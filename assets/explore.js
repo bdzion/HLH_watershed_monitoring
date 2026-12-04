@@ -474,31 +474,11 @@
         ' normally exceeds the median sample concentration. The difference reflects positive concentration\u2013discharge behaviour: concentration increases with discharge, so the water conveying most of the volume also carries the highest concentrations. Where the flow-weighted mean lies well above the median, a fixed-interval programme of ',
         term('grab samples', 'Grab sample'), ' would have under-represented most of the ', term('load'), '.')));
 
-    /* detectability on all three bases, not just the most favourable one */
-    if (w.detect) {
-      var dt = U.el('table', { class: 'data' },
-        U.el('thead', {}, U.el('tr', {},
-          U.el('th', { text: 'Measure' }),
-          U.el('th', { class: 'num', text: 'Flow-weighted mean concentration' }),
-          U.el('th', { class: 'num', text: 'Annual load' }),
-          U.el('th', { class: 'num', text: 'Sample concentrations' }),
-          U.el('th', { class: 'num', text: 'Years used' }))),
-        U.el('tbody', {}, Object.keys(U.MEASURE).filter(function (k) { return w.detect[k]; }).map(function (k) {
-          var d = w.detect[k];
-          return U.el('tr', {},
-            U.el('td', {}, U.el('strong', { text: U.MEASURE[k] })),
-            U.el('td', { class: 'num', text: d.strength === null ? '–' : U.fmt(d.strength) + '%' }),
-            U.el('td', { class: 'num', text: d.load === null ? '–' : U.fmt(d.load) + '%' }),
-            U.el('td', { class: 'num', text: d.samples === null ? '–' : U.fmt(d.samples) + '%' }),
-            U.el('td', { class: 'num', text: U.fmt(d.years) }));
-        })));
-      host.appendChild(U.el('figure', { class: 'figure', style: 'margin-top:20px' },
-        U.el('h3', {}, 'The smallest change this record could show ', U.el('span', { class: 'tech' }, '(', term('minimum detectable change'), ')')),
-        U.el('p', { class: 'how', text: 'A real, sustained change smaller than these figures would not stand out from the year-to-year scatter in this record. The three columns are three ways of measuring the same stream, and they do not agree.' }),
-        U.el('div', { class: 'table-scroll' }, dt),
-        U.el('p', { class: 'takeaway' }, U.el('strong', { text: 'Why three columns. ' }),
-          'The flow-weighted mean concentration is the most sensitive basis, because dividing annual load by annual water volume removes most of the between-year hydrological variability. Annual load is the least sensitive, because that variability is retained in full. Reporting only the most favourable of the three would overstate the sensitivity of this record, so all three are shown. Any statement of improvement drawn from it should identify the basis used.')));
-    }
+    /* The minimum-detectable-change table was removed from the profiles. Its three
+       bases disagreed with the explanation printed beneath them, and its figures did
+       not reconcile with the power curves on the trends page, which answer the same
+       question by a different method. Detectability is discussed on change.html,
+       where the method is set out; w.detect is still in the data and unused here. */
     rendered();
   }
 
@@ -532,7 +512,7 @@
    * 6. Detectability by basis  (change.html #basis-table)
    * ================================================================== */
   function detectBasis(host) {
-    var BASIS = [['strength', 'Flow-weighted mean concentration', 'Annual load divided by annual water volume. Removes most of the wet-year, dry-year swing, so it is the most sensitive basis and the fairest for comparing years.'],
+    var BASIS = [['strength', 'Flow-weighted mean concentration', 'Annual load divided by annual water volume. Removes most of the wet-year, dry-year swing, which makes it the most sensitive basis at most of these streams and the fairest for comparing years. It is not the most sensitive everywhere: at South Pine River the annual-load basis detects a smaller change on three of the four constituents.'],
     ['load', 'Annual load', 'Kilograms a year. Carries the full weight of the weather, so it is the least sensitive basis.'],
     ['samples', 'Sample concentrations', 'A trend fitted to the measured concentrations themselves, without weighting by discharge.']];
     var basis = 'strength', measure = 'TP';
