@@ -37,6 +37,23 @@
   /* "Total phosphorus (TP)" reads as "total phosphorus (tp)" if the whole string
      is lowercased, so drop the acronym when the name runs inside a sentence. */
   function measureName(k) { return MEASURE[k].replace(/ \(.*\)$/, '').toLowerCase(); }
+  /* "A break in the flow record" is read as missing data; what happened at Gully
+     Creek is a step change in the recorded water level, with the record itself
+     continuous either side of it. Phrase-level substitutions only: nothing is
+     restated or added, so the generated numbers survive a re-run. */
+  var PHRASE = [
+    [/break in the flow record in (\d{4})/g, 'step change in the recorded water level, December $1'],
+    [/The flow record has a break on/g, 'The flow record steps on'],
+    [/The flow record has a break in/g, 'The flow record steps in'],
+    [/a break in the flow record/g, 'a step change in the recorded water level'],
+    [/Before the break the record gives/g, 'Before the step the record gives'],
+    /* the annual load chart plots every year, so saying loads are reported in two
+       blocks describes something the page does not do. Name what is split and what
+       is not, keeping whatever year ranges the generator produced. */
+    [/Flow, loads and yields are therefore reported in two blocks \(water years ([^)]+)\) and are not combined\./g,
+     'The flow signatures and yields are therefore reported separately for water years $1, and are not combined. The annual load chart still shows every year, including the one the step falls in, so the bars either side of it rest on different flow bases.']
+  ];
+  function phrase(s) { PHRASE.forEach(function (p) { s = String(s).replace(p[0], p[1]); }); return s; }
   function plain(s) { PLAIN.forEach(function (p) { s = s.replace(p[0], p[1]); }); return s.charAt(0).toUpperCase() + s.slice(1); }
   /* The generated watershed summaries are written loosely in places. These are
      phrase-level substitutions only, so any figure or claim the generator
@@ -284,7 +301,11 @@
     function fig(title, how, body) { return el('figure', { class: 'figure' }, el('h3', { text: title }), el('p', { class: 'how', text: how }), body); }
     function render(w) {
       out.innerHTML = '';
-      out.appendChild(el('div', { style: 'margin-bottom:22px' }, el('span', { class: 'eyebrow', text: w.partner_full + (w.station ? ' · gauge ' + w.station : '') }), el('h2', { text: w.name, style: 'color:' + (w.id === 'shashawandah' ? 'var(--lake)' : w.color) }), el('p', {}, el('span', { class: 'chip neutral', text: w.strength })), el('p', { class: 'section-intro', text: w.summary })));
+      out.appendChild(el('div', { style: 'margin-bottom:22px' }, el('span', { class: 'eyebrow', text: w.partner_full + (w.station ? ' · gauge ' + w.station : '') }), el('h2', { text: w.name, style: 'color:' + (w.id === 'shashawandah' ? 'var(--lake)' : w.color) }), el('p', { class: 'ws-label' }, (function () {
+        var bits = phrase(w.strength).split(/;\s*/), out = [el('span', { class: 'chip neutral', text: bits[0] })];
+        if (bits.length > 1) out.push(el('span', { class: 'ws-label-note', text: bits.slice(1).join('; ') }));
+        return out;
+      })()), el('p', { class: 'section-intro', text: summary(w.summary) })));
       var s = w.stats, tiles = el('div', { class: 'grid c4', style: 'margin-bottom:24px' });
       tiles.appendChild(stat(w.area_gauge ? fmt(w.area_gauge, 1) + ' km²' : 'Not mapped', 'Land draining to the gauge', w.area_gauge ? 'The area whose water passes the gauge.' : 'Needed before amounts per hectare can be given.'));
       tiles.appendChild(stat(w.flow_record.replace('-', '–'), 'Flow measured', fmt(w.flow_years) + ' complete years, recorded every few minutes.'));
@@ -297,7 +318,9 @@
         tiles.appendChild(stat(fmt(s.tp_top10) + '%', 'of the phosphorus load is delivered in the highest 10% of flows', 'The five biggest storms of a year carry about ' + fmt(s.top5_storms) + '%.'));
       }
       out.appendChild(tiles);
-      if (w.periods && w.periods.headline) out.appendChild(el('p', { class: 'callout', style: 'margin:0 0 24px', html: '<strong>Which years these figures describe.</strong> The flow record at this gauge has a break in December 2021. Figures on this page that depend on discharge &mdash; the hydrological signature, flow-weighted mean concentrations and load shares &mdash; describe ' + w.periods.headline.charAt(0).toLowerCase() + w.periods.headline.slice(1) + ', the longer of the two blocks. Both blocks are set side by side under &ldquo;Years used in the analysis&rdquo;.' }));
+      if (w.periods && w.periods.headline) out.appendChild(el('p', { class: 'scope-note', html:
+        'Figures above that depend on discharge describe ' + w.periods.headline.charAt(0).toLowerCase() + w.periods.headline.slice(1) +
+        '. <a href="#ws-partner">Why, and what is being checked with ' + (w.partner || 'the authority') + ' &rarr;</a>' }));
       /* hydrological signature panel, filled by assets/explore.js */
       out.appendChild(el('div', { id: 'ws-sig' }));
       /* typical storm */
@@ -351,7 +374,7 @@
                  this filter the shared tooltip renders it as "Dissolved phosphorus: 0",
                  which states a measurement that was never made. */
               tooltip: { filter: function (c) { return c.raw !== null && c.raw !== undefined; } } } } });
-            tk2.innerHTML = '<strong>What it shows.</strong> Annual load tracks annual discharge closely, so the between-year pattern is driven largely by hydrology rather than by management. Flow-weighted mean concentration, on the other tab, removes most of that effect.' + ((w.periods && w.periods.blocks) ? ' The flow record has a break in December 2021, so amounts before and after it are not on the same footing and should not be compared; the two blocks are set out under &ldquo;Years used in the analysis&rdquo;.' : '') + (anyB ? ' Years marked * are indicative: they hold fewer samples than a load-grade year requires.' : '') + (L.some(function (r) { return r.dp === null; }) ? ' A grey bar is a year measured for total phosphorus but without enough usable dissolved results to split it: the total is real, the split is unknown rather than zero.' : '');
+            tk2.innerHTML = '<strong>What it shows.</strong> Annual load tracks annual discharge closely, so the between-year pattern is driven largely by hydrology rather than by management. Flow-weighted mean concentration, on the other tab, removes most of that effect.' + ((w.periods && w.periods.blocks) ? ' The recorded water level steps down in December 2021 without a matching change in the stream, so discharge either side of that date rests on a different basis: the bars before and after it are not on the same footing and should not be read as one series. The two blocks are set out under &ldquo;Years used in the analysis&rdquo;.' : '') + (anyB ? ' Years marked * are indicative: they hold fewer samples than a load-grade year requires.' : '') + (L.some(function (r) { return r.dp === null; }) ? ' A grey bar is a year measured for total phosphorus but without enough usable dissolved results to split it: the total is real, the split is unknown rather than zero.' : '');
           } else {
             chart('c-load', { type: 'line', data: { labels: yrs, datasets: [{ label: 'Total phosphorus, flow-weighted mean concentration (mg/L)', data: L.map(function (r) { return r.strength; }), borderColor: w.color, backgroundColor: w.color, borderWidth: 3, pointRadius: 4, tension: 0.2 }, { label: 'Ontario objective (0.03 mg/L)', data: yrs.map(function () { return D.objectives.tp; }), borderColor: '#b22222', borderDash: [6, 5], borderWidth: 2, pointRadius: 0 }] }, options: { scales: { x: axis('Year (October to September)'), y: axis('Total phosphorus, flow-weighted mean concentration (mg/L)', { beginAtZero: true }) }, plugins: { legend: { position: 'bottom' } } } });
             tk2.innerHTML = '<strong>What it shows.</strong> The flow-weighted mean concentration is the annual load divided by the annual water volume, that is, the discharge-weighted mean concentration of the water passing the gauge. It removes most of the between-year hydrological variability and is therefore the more appropriate basis for comparing years.' + ((w.periods && w.periods.blocks) ? ' Values before and after the December 2021 break in the flow record are not on the same footing.' : '') + (anyB ? ' Years marked * are indicative.' : '');
@@ -381,7 +404,7 @@
           el('span', { class: 'sup-gloss', text: question(x.analysis) }),
           el('span', { class: 'muted small', text: plain(x.basis) + '.' })));
       });
-      out.appendChild(el('div', { class: 'grid c2', style: 'margin-top:20px' }, el('div', { class: 'card' }, el('h3', { text: 'What this record can and cannot tell us' }), sup), el('div', { class: 'card tint' }, el('h3', { text: 'Things to keep in mind' }), el('ul', { class: 'clean' }, w.cautions.map(function (c) { return el('li', { text: c }); })))));
+      out.appendChild(el('div', { class: 'grid c2', style: 'margin-top:20px' }, el('div', { class: 'card' }, el('h3', { text: 'What this record can and cannot tell us' }), sup), el('div', { class: 'card tint' }, el('h3', { text: 'Things to keep in mind' }), el('ul', { class: 'clean' }, w.cautions.map(function (c) { return el('li', { text: phrase(c) }); })))));
       /* partner checks and data requests, filled by assets/explore.js */
       out.appendChild(el('div', { id: 'ws-partner' }));
       document.dispatchEvent(new CustomEvent('hlh:watershed', { detail: w }));
@@ -601,7 +624,7 @@
     window.HLHUI = {
       D: D, CTX: CTX, $: $, $$: $$, el: el, fmt: fmt, signed: signed, range: range, chart: chart, axis: axis,
       numbers: numbers, ws: ws, chemWs: chemWs, flowWs: flowWs, rgba: rgba, short: short, need: need,
-      plain: plain, question: question, measureName: measureName, analysis: analysis, summary: summary, charts: charts,
+      plain: plain, phrase: phrase, question: question, measureName: measureName, analysis: analysis, summary: summary, charts: charts,
       MEASURE: MEASURE, UNIT: UNIT, STATUS: STATUS, MONTHS: MONTHS, allTerms: allTerms
     };
     var page = document.body.getAttribute('data-page'), run = { home: home, watersheds: watersheds, compare: compare, change: change, data: data, glossary: glossary }[page];

@@ -363,12 +363,12 @@
           U.el('span', { class: 'sbs-bar', style: 'background:' + w.color }),
           U.el('h3', {}, U.el('a', { href: 'watersheds.html#' + w.id, text: w.name })),
           U.el('p', { class: 'sbs-meta', text: w.partner_full }),
-          U.el('p', { style: 'margin:0 0 10px' }, U.el('span', { class: 'chip neutral', text: w.strength })),
+          U.el('p', { style: 'margin:0 0 10px' }, U.el('span', { class: 'chip neutral', text: U.phrase(w.strength) })),
           U.el('p', { class: 'small sbs-sum', text: U.summary(w.summary) }));
         if (w.cautions && w.cautions.length) {
           card.appendChild(U.el('details', { class: 'sbs-caution' },
             U.el('summary', { text: 'Keep in mind (' + w.cautions.length + ')' }),
-            U.el('ul', { class: 'clean small' }, w.cautions.map(function (c) { return U.el('li', { text: c }); }))));
+            U.el('ul', { class: 'clean small' }, w.cautions.map(function (c) { return U.el('li', { text: U.phrase(c) }); }))));
         }
         cards.appendChild(card);
       });
