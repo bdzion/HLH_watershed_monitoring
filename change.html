@@ -51,7 +51,11 @@
       </div>
       <div class="chart-box"><canvas id="c-power" role="img" aria-label="Chance of detecting the chosen improvement against years of monitoring"></canvas></div>
       <p class="takeaway" id="p-take"></p>
-      <p class="muted small" style="margin-top:8px">Worked out from the year-to-year spread of the <span class="term" data-term="Flow-weighted mean concentration">flow-weighted mean concentration</span> in each record, with ten years of monitoring before the change. &ldquo;Reasonably sure&rdquo; means <span class="term" data-term="Statistical power">8 chances in 10</span> of the change showing up clearly.</p>
+      <div class="callout info" style="margin-top:14px">
+        <p style="margin:0 0 8px"><strong>How this is worked out.</strong> The calculation is a minimum detectable change analysis <span data-ref="richards2003"></span>. It takes the year-to-year spread of the <span class="term" data-term="Flow-weighted mean concentration">flow-weighted mean concentration</span> actually observed in that record as the noise a change must clear, assumes ten years of monitoring before the change begins, and reports the probability that a trend test would identify a reduction of the chosen size after a given number of further years. &ldquo;Reasonably sure&rdquo; is <span class="term" data-term="Statistical power">8 chances in 10</span>, the conventional threshold for <span class="term" data-term="Statistical power">statistical power</span>.</p>
+        <p style="margin:0 0 8px">The trend test being modelled is the seasonal Kendall test on flow-adjusted concentrations <span data-ref="hirsch1982"></span>, corrected for the dependence between successive months <span data-ref="hirsch1984"></span>, which is the same test used for the trends reported above.</p>
+        <p style="margin:0"><strong>Why the speed of arrival matters.</strong> A practice does not deliver its full effect in the year it is built: phosphorus and nitrogen already held in soil and groundwater continue to be released for years afterwards, so the signal at the outlet builds gradually <span data-ref="meals2010"></span>. A change that builds over ten years takes longer to detect than the same change arriving at once, which is what the third control sets. Full citations are on the <a href="references.html">references page</a>, and the <a href="glossary.html#methods">methods section</a> sets out every step behind the figures on this site.</p>
+      </div>
     </figure>
   </div>
 </section>

@@ -272,6 +272,7 @@
       info.innerHTML = '';
       info.appendChild(el('span', { class: 'eyebrow', text: w.partner_full }));
       info.appendChild(el('h3', { text: w.name }));
+      if (w.station) info.appendChild(el('p', { class: 'station-id', html: 'Stream gauge <strong>' + w.station + '</strong>' }));
       info.appendChild(el('p', { text: summary(w.summary) }));
       if (w.stats) {
         var rows = [['Contributing drainage area', w.area_gauge ? fmt(w.area_gauge, 1) + ' km²' : 'not yet mapped'], ['Flow 24 hours after the storm peak', fmt(w.stats.after24) + '% of the peak']];
@@ -285,7 +286,7 @@
       $$('button', list).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-id') === id ? 'true' : 'false'); });
       if (map && fly) { if (layers[id] && layers[id].poly) map.fitBounds(layers[id].poly.getBounds(), { maxZoom: 12, padding: [30, 30] }); else if (w.gauge) map.setView(w.gauge, 10); }
     }
-    shownWs().forEach(function (w) { list.appendChild(el('li', {}, el('button', { 'data-id': w.id, 'aria-pressed': 'false', on: { click: function () { pick(w.id, true); } } }, el('span', { class: 'dot', style: 'background:' + w.color }), w.name, el('small', { text: w.partner })))); });
+    shownWs().forEach(function (w) { list.appendChild(el('li', {}, el('button', { 'data-id': w.id, 'aria-pressed': 'false', on: { click: function () { pick(w.id, true); } } }, el('span', { class: 'dot', style: 'background:' + w.color }), w.name, el('small', { text: w.station ? w.partner + ' \u00b7 ' + w.station : w.partner })))); });
     if (window.L) {
       map = L.map('map', { scrollWheelZoom: false });
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 15, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
@@ -293,7 +294,7 @@
       shownWs().forEach(function (w) {
         layers[w.id] = {};
         if (w.outline && w.outline.length) { var p = L.polygon(w.outline, { color: w.color, weight: 2, fillColor: w.color, fillOpacity: w.outline_is_catchment ? 0.35 : 0.08, dashArray: w.outline_is_catchment ? null : '6 6' }).addTo(map); p.on('click', function () { pick(w.id, false); }); p.bindTooltip(w.name + (w.outline_is_catchment ? '' : ' (reporting area, not the area draining to the gauge)')); layers[w.id].poly = p; group.push(p); }
-        if (w.gauge) { var m = L.circleMarker(w.gauge, { radius: 8, color: '#fff', weight: 2, fillColor: w.color, fillOpacity: 1 }).addTo(map); m.on('click', function () { pick(w.id, false); }); m.bindTooltip(w.name + ' – stream gauge'); group.push(m); }
+        if (w.gauge) { var m = L.circleMarker(w.gauge, { radius: 8, color: '#fff', weight: 2, fillColor: w.color, fillOpacity: 1 }).addTo(map); m.on('click', function () { pick(w.id, false); }); m.bindTooltip(w.station ? w.name + ' &ndash; gauge ' + w.station : w.name + ' &ndash; stream gauge'); group.push(m); }
       });
       all = L.featureGroup(group).getBounds(); map.fitBounds(all, { padding: [20, 20] });
       $('#map-reset').addEventListener('click', function () { map.fitBounds(all, { padding: [20, 20] }); });

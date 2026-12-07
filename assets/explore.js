@@ -66,6 +66,30 @@
     return U.el('a', { class: 'reflink', href: 'references.html#' + id, title: r.text, text: 'source' });
   }
 
+  /* <span data-ref="id"></span> written in the page becomes the author and year
+     of that reference, linked to its full entry. Kept in the markup rather than
+     in JavaScript so the methods text reads as prose in the source. */
+  function fillRefs(root) {
+    U.$$('[data-ref]', root || document).forEach(function (n) {
+      if (n.getAttribute('data-ref-done')) return;
+      var id = n.getAttribute('data-ref');
+      var r = (CTX.references || []).filter(function (x) { return x.id === id; })[0];
+      if (!r) { n.textContent = '[reference ' + id + ' not found]'; return; }
+      var year = (r.text.match(/\((\d{4})[a-z]?\)/) || [])[1] || '';
+      /* surnames out of "Surname, I.N., Surname, I.N. (year)." so that a paper
+         with two authors names both, as a citation should */
+      var names = (r.text.split('(')[0].match(/([A-Z][A-Za-z\-'\u2019]+),\s*(?:[A-Z]\.\s*)+/g) || [])
+        .map(function (x) { return x.split(',')[0]; });
+      var cite = names.length === 0 ? r.text.split(',')[0]
+        : names.length === 1 ? names[0]
+        : names.length === 2 ? names[0] + ' and ' + names[1]
+        : names[0] + ' et al.';
+      n.appendChild(U.el('a', { class: 'reflink', href: 'references.html#' + id, title: r.text,
+        text: cite + (year ? ' (' + year + ')' : '') }));
+      n.setAttribute('data-ref-done', '1');
+    });
+  }
+
   function rendered() { document.dispatchEvent(new CustomEvent('hlh:rendered')); }
 
   /* ================================================================== *
@@ -1084,6 +1108,8 @@
       if (!D || !CTX) return;
       var f = PAGE[page];
       if (f) { try { f(); } catch (err) { if (window.console) console.error('[HLH] panel failed on page "' + page + '":', err); } }
+      /* any page may carry data-ref spans in its prose */
+      try { fillRefs(); } catch (err) { if (window.console) console.error('[HLH] references:', err); }
     }
   };
 })();
