@@ -367,6 +367,42 @@ window.HLH_CONTEXT = {
    * ------------------------------------------------------------------ */
   references: [
     {
+      id: 'hirsch1982', topic: 'Trend testing and flow adjustment',
+      text: 'Hirsch, R.M., Slack, J.R., Smith, R.A. (1982). Techniques of trend analysis for monthly water quality data. Water Resources Research 18(1): 107-121.',
+      doi: '10.1029/WR018i001p00107',
+      used_for: 'The seasonal Kendall test and the flow-adjustment step used for every trend reported on this site.'
+    },
+    {
+      id: 'hirsch1984', topic: 'Trend testing with serial dependence',
+      text: 'Hirsch, R.M., Slack, J.R. (1984). A nonparametric trend test for seasonal data with serial dependence. Water Resources Research 20(6): 727-732.',
+      doi: '10.1029/WR020i006p00727',
+      used_for: 'The correction applied because successive months in a stream record are not independent of one another.'
+    },
+    {
+      id: 'benjamini1995', topic: 'Testing many things at once',
+      text: 'Benjamini, Y., Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful approach to multiple testing. Journal of the Royal Statistical Society Series B 57(1): 289-300.',
+      doi: '10.1111/j.2517-6161.1995.tb02031.x',
+      used_for: 'The correction applied across the 60 trend tests, which is why 4 of them survive and the rest are not reported as findings.'
+    },
+    {
+      id: 'richards2003', topic: 'Minimum detectable change',
+      text: 'Richards, R.P., Grabow, G.L. (2003). Detecting reductions in sediment loads associated with Ohio\u2019s Conservation Reserve Enhancement Program. Journal of the American Water Resources Association 39(5): 1261-1268.',
+      doi: '',
+      used_for: 'The minimum detectable change approach behind every detectability figure on this site: how large a change must be before a record of a given length and variability could show it.'
+    },
+    {
+      id: 'meals2010', topic: 'Lag between practice and response',
+      text: 'Meals, D.W., Dressing, S.A., Davenport, T.E. (2010). Lag time in water quality response to best management practices: a review. Journal of Environmental Quality 39(1): 85-96.',
+      doi: '10.2134/jeq2009.0108',
+      used_for: 'The lag options in the detectability tool, and the reason a practice effect is not expected to appear in full in the year it is built.'
+    },
+    {
+      id: 'godsey2009', topic: 'Concentration-discharge behaviour',
+      text: 'Godsey, S.E., Kirchner, J.W., Clow, D.W. (2009). Concentration-discharge relationships reflect chemostatic characteristics of US catchments. Hydrological Processes 23(13): 1844-1864.',
+      doi: '10.1002/hyp.7315',
+      used_for: 'The chemostatic reading of the concentration-discharge slopes, and the band within which a constituent is treated as near-chemostatic.'
+    },
+    {
       id: 'baker2004', topic: 'Flashiness',
       text: 'Baker, D.B., Richards, R.P., Loftus, T.T., Kramer, J.W. (2004). A new flashiness index: characteristics and applications to Midwestern rivers and streams. Journal of the American Water Resources Association 40(2): 503-522.',
       doi: '10.1111/j.1752-1688.2004.tb01046.x',

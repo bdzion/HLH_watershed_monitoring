@@ -21,8 +21,62 @@
   </div>
 </section>
 
-<section class="block">
+<section class="block" id="methods">
   <div class="wrap">
+    <span class="eyebrow">Methods</span>
+    <h2>How the figures on this site were produced</h2>
+    <p class="section-intro">Every number on this site comes from one of the steps below, applied the same way at every gauge. Each step names the published method it follows, so that a result can be traced from the figure back to the procedure and the procedure back to its source. Where a rule is the project&rsquo;s own rather than a published one, that is said.</p>
+
+    <ol class="methods">
+      <li>
+        <h3>Water years, and which years can carry which figure</h3>
+        <p>A water year runs from 1 October to 30 September, so that a winter&rsquo;s snowmelt falls in one year rather than being split across two. A year carries flow statistics only if at least 90% of its hours were measured. Two further thresholds decide whether its load can be estimated: a <strong>load-grade</strong> year needs at least 20 results spread across at least 8 months and covering at least 4 separate runoff events; a year falling short of that but holding at least 12 results across 6 months is <strong>indicative</strong>; a year meeting neither has no load reported.</p>
+        <p class="src"><strong>This grading rule is the project&rsquo;s own</strong>, not a published standard. It exists because most of the annual load passes in a few storms, so a year sampled only at intervals cannot carry a load however many bottles it holds.</p>
+      </li>
+      <li>
+        <h3>Loads and flow-weighted mean concentrations</h3>
+        <p>An annual load is the mass passing the gauge over the water year, obtained by pairing each sample concentration with the discharge recorded at the time of sampling and integrating over the year. The <span class="term" data-term="Flow-weighted mean concentration">flow-weighted mean concentration</span> is that load divided by the year&rsquo;s water volume. It is not the average of the samples: a sample taken at high flow stands for far more water than one taken at low flow, so the flow-weighted mean describes the water that passed rather than the bottles that were filled.</p>
+        <p class="src">Because a few storms carry most of the load, a record without event samples will under-estimate it. That is why sampling design, not sample count, decides whether a year is load-grade.</p>
+      </li>
+      <li>
+        <h3>Concentration&ndash;discharge relations</h3>
+        <p>For each constituent, the logarithm of concentration is regressed on the logarithm of discharge. The slope <em>b</em> says how strongly the stream mobilises that constituent: a slope near zero is near-<span class="term" data-term="Chemostatic">chemostatic</span>, meaning concentration barely changes however much water is moving, and a steep positive slope means the constituent is mobilised by the event itself. A slope below 0.1 in absolute value is treated as near-chemostatic on this site.</p>
+        <p class="src">Method and the chemostatic reading: <span data-ref="godsey2009"></span></p>
+      </li>
+      <li>
+        <h3>Trends, and adjusting them for flow</h3>
+        <p>Trends are tested with the seasonal Kendall test, which compares each month only with the same month in other years. It is rank-based, so it tolerates skewed data, values below a detection limit, and missing months. Before testing, concentrations are <strong>flow-adjusted</strong>: concentration is regressed on discharge and the test is applied to the residuals, so that a run of wet or dry years is not read as a change in water quality. A correction is applied because successive months in a stream record are not independent of one another.</p>
+        <p class="src">Seasonal Kendall and flow adjustment: <span data-ref="hirsch1982"></span>. Serial dependence: <span data-ref="hirsch1984"></span></p>
+      </li>
+      <li>
+        <h3>Testing many things at once</h3>
+        <p>Four constituents at five outlets, on three bases, is 60 tests. Running 60 tests at the conventional threshold would be expected to produce around three apparently significant results even if nothing at all were changing. The false discovery rate correction raises the bar in proportion to the number of tests, which is why only 4 of the 60 survive it and why the rest are not reported as findings.</p>
+        <p class="src">Correction method: <span data-ref="benjamini1995"></span></p>
+      </li>
+      <li>
+        <h3>Minimum detectable change, and how long a change would take to show</h3>
+        <p>Each annual value scatters from year to year because the weather does. Minimum detectable change asks how large a sustained change would have to be before it could be separated from that scatter, given the length of the record and the variability in it. The same calculation run forward gives the detectability tool on the <a href="change.html#detect">trends page</a>: for a chosen stream, constituent, size of change and speed of arrival, it reports the chance of detecting that change after a given number of further years. A change is not expected to arrive at once, because phosphorus and nitrogen stored in soil and groundwater continue to be released for years after management changes.</p>
+        <p class="src">Minimum detectable change: <span data-ref="richards2003"></span>. Lag between practice and response: <span data-ref="meals2010"></span></p>
+      </li>
+      <li>
+        <h3>Flow signatures</h3>
+        <p>The flashiness index is the sum of absolute day-to-day changes in discharge divided by total discharge, so a stream that rises and falls sharply scores high. The <span class="term" data-term="Baseflow index">baseflow index</span> is the share of discharge arriving as sustained flow rather than as event runoff, separated with a digital filter. Recession half-time and time to peak are read from the storm hydrographs directly.</p>
+        <p class="src">Flashiness index: <span data-ref="baker2004"></span></p>
+      </li>
+      <li>
+        <h3>What is not done here</h3>
+        <p>There is no untreated comparison watershed and no upstream control station in this network, so a change observed at an outlet cannot be attributed to conservation practices by the monitoring alone. No result on this site is presented as a measured practice effect. Where an analysis was rated as unsupported by a record, it was not carried out and no figure for it appears on any page.</p>
+        <p class="src">The estimate of what the Garvey Glenn berms would be expected to achieve comes from modelling, not from the gauge record, and is labelled as such wherever it appears.</p>
+      </li>
+    </ol>
+
+    <p class="callout info"><strong>Full citations.</strong> Every source named above, with its DOI where one exists, is on the <a href="references.html">references page</a>, together with a line on what each was used for.</p>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <h2>Terms</h2>
     <p><label for="gloss-q" style="font-weight:700;color:var(--lake)">Search the glossary</label><br><input type="search" id="gloss-q" placeholder="Type a word, for example: load" style="width:420px;margin-top:6px"> <span class="muted small" id="gloss-n" aria-live="polite"></span></p>
     <ul class="gloss-list" id="gloss"></ul>
   </div>

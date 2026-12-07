@@ -150,6 +150,17 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 .sbs-label { margin: 0 0 10px; }
 .sbs-label .chip { max-width: 100%; white-space: normal; }
 .sbs-label-note { display: block; margin-top: 4px; color: var(--ink-3, #5b6b73); font-size: .86rem; line-height: 1.4; }
+.station-id { margin: 2px 0 10px; color: var(--ink-3, #5b6b73); font-size: .9rem; letter-spacing: .01em; }
+.station-id strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink, #14323c); }
+/* methods section on the glossary page */
+ol.methods { counter-reset: meth; list-style: none; padding: 0; margin: 24px 0 0; }
+ol.methods > li { counter-increment: meth; position: relative; padding: 0 0 0 52px; margin: 0 0 26px; }
+ol.methods > li::before { content: counter(meth); position: absolute; left: 0; top: 1px;
+  width: 34px; height: 34px; border-radius: 50%; background: var(--teal-dark, #15424f); color: #fff;
+  font-weight: 600; display: flex; align-items: center; justify-content: center; font-size: .95rem; }
+ol.methods h3 { margin: 0 0 6px; }
+ol.methods p { margin: 0 0 7px; }
+ol.methods .src { color: var(--ink-3, #5b6b73); font-size: .92rem; }
 /* ranked network priorities */
 ol.prio { counter-reset: prio; list-style: none; padding: 0; margin: 22px 0 0; }
 ol.prio > li { counter-increment: prio; position: relative; padding: 0 0 0 54px; margin: 0 0 26px; }
