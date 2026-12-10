@@ -70,10 +70,10 @@ window.HLH_CONTEXT = {
       label: 'I set policy or fund the work',
       lead: 'Begin with what the records support, what they do not yet support, and what the monitoring has made possible.',
       steps: [
-        ['index.html#findings', 'The five findings', 'What the records support, with the mechanism behind each one.'],
+        ['index.html#findings', 'The four findings', 'What the records support, with the mechanism behind each one.'],
         ['change.html', 'Trends and patterns', 'What the records show, and why a modest improvement would not yet be visible.'],
         ['pathways.html#levers', 'Practices and pathways', 'Which practices can and cannot act on what these streams are carrying.'],
-        ['knowledge.html', 'What it has made possible', 'The work built on this record, and what it settled.'],
+        ['knowledge.html', 'Generating knowledge', 'The work built on this record, and what it settled.'],
         ['next.html#indicators', 'Indicators', 'What to ask for in future reporting.'],
         ['data.html#flags', 'Quality control', 'The three checks open with partners, and what answering each would unlock.']
       ]

@@ -4,7 +4,7 @@
   'use strict';
   var D = window.HLH;
   var CTX = window.HLH_CONTEXT || null;
-  var PAGES = [['index.html', 'Home', 'home'], ['watersheds.html', 'Watersheds', 'watersheds'], ['compare.html', 'Compare', 'compare'], ['pathways.html', 'Pathways', 'pathways'], ['change.html', 'Trends and patterns', 'change'], ['knowledge.html', 'Knowledge', 'knowledge'], ['next.html', 'Next steps', 'next'], ['data.html', 'Data', 'data'], ['glossary.html', 'Glossary', 'glossary']];
+  var PAGES = [['index.html', 'Home', 'home'], ['watersheds.html', 'Watersheds', 'watersheds'], ['compare.html', 'Compare', 'compare'], ['pathways.html', 'Pathways', 'pathways'], ['change.html', 'Trends and patterns', 'change'], ['knowledge.html', 'Generating knowledge', 'knowledge'], ['next.html', 'Next steps', 'next'], ['data.html', 'Data', 'data'], ['glossary.html', 'Glossary', 'glossary']];
   /* the generated glossary plus the hand-maintained additions in context.js */
   function allTerms() {
     var g = (D && D.glossary) ? D.glossary.slice() : [];
