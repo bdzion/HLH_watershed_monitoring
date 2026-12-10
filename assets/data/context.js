@@ -29,7 +29,7 @@ window.HLH_CONTEXT = {
     target_gap: {
       heading: 'There is no numeric phosphorus reduction target for these watersheds',
       body: 'Under the Canada-Ontario Agreement, numeric phosphorus load reduction targets have been established for Lake Erie. No equivalent numeric load target has been set for the Lake Huron southeast shore tributaries monitored here. In practice this means progress on these streams cannot be reported as a share of a reduction target, the way Lake Erie work can be. Until partners agree a target or a reference condition, the honest reporting unit is the direction and size of change against what the monitoring record can actually detect.',
-      consequence: 'This is why the detectability work on the Trends and patterns page matters so much here. Without a target, the only defensible yardstick is the smallest change the record could reveal.',
+      consequence: 'This is why the detectability analysis on the Trends and patterns page carries particular weight here. In the absence of a target, the only defensible reference is the minimum change the record could have resolved.',
       status: 'established'
     },
     benchmarks: [
@@ -51,11 +51,11 @@ window.HLH_CONTEXT = {
     reporting: {
       heading: 'What a reporting framework for these watersheds needs',
       items: [
-        'A reference condition or an agreed reduction target, so that change has a yardstick.',
+        'A reference condition or an agreed reduction target, against which observed change can be assessed.',
         'The contributing area for every gauge, so that export can be expressed per hectare and watersheds of different size can be ranked for investment.',
-        'The smallest detectable change reported alongside every trend, so that "no change found" is never read as "no change happened".',
-        'Separate reporting of the dissolved and particulate fractions of phosphorus, because the practices in the ground act on the particulate fraction.',
-        'A dated inventory of practices, by location and treated area, so that effort on the land can be matched to signal in the stream.'
+        'The minimum detectable change reported alongside every trend, so that a non-significant result is not read as evidence that no change has occurred.',
+        'Separate reporting of the dissolved and particulate fractions of phosphorus, because the practices installed to date act principally on the particulate fraction.',
+        'A dated inventory of practices, by location and treated area, so that implementation on the land can be aligned with the stream record.'
       ],
       status: 'inference'
     }
