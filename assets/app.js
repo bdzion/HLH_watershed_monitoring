@@ -4,7 +4,7 @@
   'use strict';
   var D = window.HLH;
   var CTX = window.HLH_CONTEXT || null;
-  var PAGES = [['index.html', 'Home', 'home'], ['watersheds.html', 'Watersheds', 'watersheds'], ['compare.html', 'Compare', 'compare'], ['pathways.html', 'Pathways', 'pathways'], ['change.html', 'Trends and patterns', 'change'], ['knowledge.html', 'Generating knowledge', 'knowledge'], ['next.html', 'Next steps', 'next'], ['data.html', 'Data', 'data'], ['glossary.html', 'Glossary', 'glossary']];
+  var PAGES = [['index.html', 'Home', 'home'], ['watersheds.html', 'Watersheds', 'watersheds'], ['compare.html', 'Compare', 'compare'], ['pathways.html', 'Pathways', 'pathways', 1], ['change.html', 'Trends and patterns', 'change', 1], ['knowledge.html', 'Generating knowledge', 'knowledge'], ['next.html', 'Next steps', 'next'], ['data.html', 'Data', 'data'], ['glossary.html', 'Glossary', 'glossary']];
   /* the generated glossary plus the hand-maintained additions in context.js */
   function allTerms() {
     var g = (D && D.glossary) ? D.glossary.slice() : [];
@@ -131,7 +131,7 @@
   /* ---------- header, footer, glossary tips ---------- */
   function layout() {
     var page = document.body.getAttribute('data-page');
-    var nav = el('nav', { class: 'nav', id: 'nav', 'aria-label': 'Main' }, PAGES.map(function (p) { return el('a', { href: p[0], 'aria-current': p[2] === page ? 'page' : null, text: p[1] }); }));
+    var nav = el('nav', { class: 'nav', id: 'nav', 'aria-label': 'Main' }, PAGES.filter(function (p) { return !p[3]; }).map(function (p) { return el('a', { href: p[0], 'aria-current': p[2] === page ? 'page' : null, text: p[1] }); }));
     var btn = el('button', { class: 'menu-btn', 'aria-expanded': 'false', 'aria-controls': 'nav', text: 'Menu', on: { click: function () { var o = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); } } });
     var hd = $('#site-header');
     hd.appendChild(el('div', { class: 'notice' }, el('div', { class: 'wrap', html: '<strong>Preliminary results.</strong> Not peer reviewed and subject to change. All rights reserved; viewing only. <a href="terms.html">Terms of use</a>' })));
